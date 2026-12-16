@@ -117,6 +117,8 @@ html:has(#player-drawer[open]) { overflow: hidden; }
   .sub-player { gap: 6px; padding: 7px; }
   #player-drawer { border-radius: 0; }
 }
+.position-token.profile { position:relative; border-radius:50%; overflow:hidden }
+.profile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#193934 }
 </style>
 <header><div class="wrap"><div class="flex space"><a href="/" style="color:#affac4">← Matches</a><small id="info"></small></div><div class="score" id="result"></div><p id="scorers"></p><div class="strip" id="strip"></div></div></header>
 <main><nav id="nav" aria-label="Match sections"></nav><div id="content"></div><div class="foot" id="foot"></div></main>
@@ -131,7 +133,7 @@ html:has(#player-drawer[open]) { overflow: hidden; }
       </div>
     </div>
     <div class="drawer-profile">
-      <span id="player-position" class="position-token"></span>
+      <span id="player-position"></span>
       <div><h2 id="player-name"></h2><p id="player-match-role"></p></div>
       <div class="drawer-rating"><div id="player-rating"></div><small>FC Tracker rating</small></div>
     </div>
@@ -222,7 +224,7 @@ function lineups() {
     const id = event.related
     const player = P[id]
     const teamClass = player.team === teams[0] ? 'home' : 'away'
-    return '<button class="sub-player '+teamClass+'" onclick="openPlayer(\''+id+'\')"><span class="position-token">'+esc(player.role)+'</span><span><b>'+esc(player.player)+'</b><small>For '+esc(event.player)+'</small></span>'+ratingBadge(id,false)+'<span class="sub-time">'+esc(event.clock)+'</span></button>'
+    return '<button class="sub-player '+teamClass+'" onclick="openPlayer(\''+id+'\')">'+playerFace(id)+'<span><b>'+esc(player.player)+'</b><small>For '+esc(event.player)+'</small></span>'+ratingBadge(id,false)+'<span class="sub-time">'+esc(event.clock)+'</span></button>'
   }).join('')
   return '<section class="lineup"><div class="lineup-heading"><h1>Starting lineups</h1><p>FC Tracker ratings out of 10. Select a player for their full stats.</p></div><div class="lineup-teams">'+teamHeaders+'</div><div class="pitch" role="group" aria-label="Starting players on the pitch"><div class="pitch-lines" aria-hidden="true"><i class="pitch-box home"></i><i class="pitch-box away"></i></div>'+players+'</div><h2 class="sub-heading">Substitutes used</h2><div class="substitutes">'+bench+'</div></section>'
 }
@@ -243,9 +245,20 @@ function pitchPlayer(id, away, depthFromGoal, widthFromLeft) {
     label.push('substituted at '+sub.clock)
     marker = '<span class="pitch-mark subbed" aria-hidden="true">↓</span>'
   }
-  const point=meta.portraits?.[id]
-  const face=point?'<span class="position-token" style="border-radius:50%;background-image:url(/match/'+D.id+'/'+(away?'away':'home')+'.jpg);background-position:'+ (16-point[0])+'px '+(16-point[1])+'px"></span>':'<span class="position-token">'+esc(player.role)+'</span>'
+  const face=playerFace(id)
   return '<button class="pitch-player '+(away ? 'away' : 'home')+'" style="--x:'+x+'%;--y:'+y+'%" onclick="openPlayer(\''+id+'\')" aria-label="'+esc(label.join(', '))+'"><span class="pitch-token">'+face+marker+ratingBadge(id,true)+'</span><span class="pitch-player-name">'+esc(player.player)+'</span></button>'
+}
+function playerFace(id) {
+  const key = D.playerIds?.[id]
+  const role = esc(P[id].role)
+  const url = D.portraitUrls?.[key]
+  if (!url) return '<span class="position-token">'+role+'</span>'
+  return '<span class="position-token profile">'+role+'<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(url)+'" onerror="useFallback(this)"></span>'
+}
+function useFallback(img) {
+  const url = img.getAttribute('src')
+  if (url.endsWith('.webp')) img.src = url.slice(0,-5)+'.png'
+  else img.remove()
 }
 function openPlayer(id) {
   who = id
@@ -254,7 +267,7 @@ function openPlayer(id) {
   const drawer = el('player-drawer')
   drawer.classList.toggle('away', player.team !== teams[0])
   el('player-team').textContent = player.team
-  el('player-position').textContent = player.role
+  el('player-position').innerHTML = playerFace(id)
   el('player-name').textContent = player.player
   el('player-rating').innerHTML = ratingBadge(id, false)
   const sub = substitutions.find(event => event.id === id || event.related === id)

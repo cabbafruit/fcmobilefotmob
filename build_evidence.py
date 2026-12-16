@@ -39,7 +39,7 @@ def build(folder, video):
         frames = {i:base64.b64encode(img.read_bytes()).decode() for i,img in zip(sorted(indices), images)}
         for side in ('Home', 'Away'):
             key = side + ' XI'
-            if key in stills:
+            if key in stills and meta.get('portraits'):
                 (stage / (side.lower()+'.jpg')).write_bytes(base64.b64decode(frames[stills[key]]))
         payload = json.dumps(frames,separators=(',',':'))
         (stage / 'frames.js').write_text(f'window.loadFrames({json.dumps(folder.name)},{payload});\n')

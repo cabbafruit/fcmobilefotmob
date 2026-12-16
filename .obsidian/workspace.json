@@ -1,0 +1,210 @@
+{
+  "main": {
+    "id": "dd92bbf59bdd9d2a",
+    "type": "split",
+    "children": [
+      {
+        "id": "68aa7bf8c3b20f82",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "165b9fd4be24ae62",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "00ee2323e7ab3983",
+    "type": "split",
+    "children": [
+      {
+        "id": "069df6422dbd4f31",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "44bdef6347ea8b1e",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "75653d9e5c705494",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "4ee77134cdded63d",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "a2d6338bca7fcb1f",
+    "type": "split",
+    "children": [
+      {
+        "id": "cb6e8de2582ace21",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e5b364726b50531d",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "7cd272c8bff06cdf",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "707706f34f87a04a",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "bd50628b18cef687",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "7466af6237caaf25",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "realclaudian:Open Claudian": false
+    }
+  },
+  "active": "165b9fd4be24ae62",
+  "lastOpenFiles": [
+    "__pycache__/test_portraits.cpython-315.pyc",
+    "test_portraits.py",
+    "players/fallback/khvicha-kvaratskhelia.jpg",
+    "players/fallback/vinicius-junior.jpg",
+    "players/fallback/daniele-de-rossi.jpg",
+    "players/fallback/dunga.jpg",
+    "players/fallback/philipp-lahm.jpg",
+    "players/fallback/franco-baresi.jpg",
+    "players/fallback/giorgio-chiellini.jpg",
+    "players/fallback/gianluigi-buffon.jpg",
+    "players/fallback/ronaldo-nazario.jpg",
+    "players/fallback/desire-doue.jpg",
+    "__pycache__/portraits.cpython-315.pyc",
+    "portraits.py",
+    "players/registry.json",
+    "players/portraits",
+    "players/fallback",
+    "players",
+    "Game 2.mov",
+    "README.md",
+    "ANALYSIS_PROMPT.md",
+    "AGENTS.md"
+  ]
+}

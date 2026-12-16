@@ -4,7 +4,7 @@ Analyze every new FC Mobile recording in parallel and update the local tracker w
 
 ## 1. Establish the match
 
-- Run `python3 tracker.py --prepare --jobs 3`. Use `--folder PATH` for a supplied location. Assign one independent review directory per worker. Keep footage and .review out of Git. Only the coordinator merges records and exports.
+- Run `python3 tracker.py --prepare --jobs 3 --brief`. Use `--folder PATH` for a supplied location. Assign one independent review directory per worker. Keep footage and .review out of Git. Only the coordinator merges records and exports.
 - Use the one-second sheets to navigate. Watch the entire live sequence from kickoff to whistle, including quiet possession, restarts and added time. Inspect original frames with FFmpeg at native cadence for close decisions. Six-fps website previews can skip contact. Check for cuts, duplicated sequences, pauses and missing play. Replays and highlights are alternate views of the same event.
 - Use ffprobe recording metadata, full SHA-256 and a unique lowercase slug. Verify scoreboard order, kits, attacking direction each half, kickoff, halftime and final score from footage. Distinguish video seconds from game clock. Never infer facts from filenames.
 - Build both starting XIs from visible evidence. Cross-check lineup, shirt number, nameplate, position and movement across frames. A selection cursor can switch before reception. Track same-name players by team and code. Use one unique case-sensitive alphanumeric character per player and roles from ratings.py. Order formation lines from keeper forward, left to right from that team's perspective.
@@ -153,3 +153,15 @@ Use ratings.py for new GK/G and SK/SWK ratings. Preserve Games 1 and 2 on the or
 - Add 0.035 per diving save and 0.025 per save from inside the box (combined cap 0.25). Add 0.08 per high claim and 0.04 per punch (combined cap 0.35). Add 0.09 per sweep for GK or 0.12 for SK (cap 0.40).
 - Replace passing with +0.012/−0.075 per completed/failed short pass and +0.045/−0.025 per completed/failed long ball. Clamp to −0.65 through +0.55 before the role passing multiplier. Throws count through their pass outcomes. Touch volume alone adds nothing.
 - Retain existing other components including recoveries and clearances. Verify the breakdown against synthetic events with python3 -m unittest test_keeper.
+
+## Automated review steps
+
+Use the compact preparation queue and each .review/<digest>/source.json for the filename, SHA-256, creation time and duration. Investigate missing timestamps. Never use file modification time as recording time. Batch close decisions with `python3 inspect_play.py "<video>" 23.25 48.83` (replace sample seconds). Use `--crop width:height:x:y` for detail and `--fps 10` for wider context. Default sheets contain up to 20 consecutive source frames. Centering uses average frame rate, so inspect adjacent intervals for variable-rate recordings.
+
+Use the audit summary from node export.mjs for programmatic checks. Investigate errors, warnings and flagged seconds. Avoid dumping historical match JSON or rechecking arithmetic by hand. Still verify identities, actions, scoring decisions, shared player identities and visual evidence against footage.
+
+## Shared player portraits
+
+Use players/registry.json for stable identities across teams and matches. Resolve aliases locally first. Pin ambiguous names with match.json playerIds by roster code. Verify new identities against FIFA Index, including nationality and position. Store the profile source and a direct https://images.fifaindex.com/<edition>/players/<number>.webp URL once per player. Omit photo when uncertain. Keep match roles and stats independent of the registry.
+
+Link only. Never download, crop or cache portrait files in the project. Live and exported reports load remote images on demand, try PNG if WebP fails, and display the position when unavailable. Browser caching is automatic. Preserve original match evidence separately. Re-export after changing the registry.

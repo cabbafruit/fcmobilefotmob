@@ -120,6 +120,7 @@ def score(root, meta, output):
         for a in [w, l]:
             st[a][kind + ' duels'] += 1
     pending = None
+    previous_time = 0.0
     for row in read('events.txt').splitlines():
         if not row.strip() or row.startswith('#'):
             continue
@@ -132,8 +133,9 @@ def score(root, meta, output):
             raise ValueError('Invalid event: ' + row)
         tc, _, bc = t.partition('.')
         tc, bc = (int(tc), int(bc or 0))
-        if not (tc >= bc and (not events or ts >= events[-1]['frame'] / 6 - 0.01)):
-            raise ValueError("Check tc >= bc and (not events or ts >= events[-1]['frame'] / 6 - 0.01)")
+        if not 0 <= bc <= tc or ts < previous_time:
+            raise ValueError('Check contact counts and chronological order: ' + row)
+        previous_time = ts
         s = st[i]
         s['Touches'] += tc
         s['Touches in opposition box'] += bc

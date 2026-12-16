@@ -1,4 +1,5 @@
 {
+  "playerIds": {"F":"ronaldo-nazario","f":"ronaldo-nazario"},
   "title":"Game 1", "video":"Game 1.MP4", "recorded":"2026-12-16T08:38:53Z",
   "sha256":"d78aabec66946b9ac206ac438947b92222b55a74f2046a7461e94715770b3632",
   "minutes":90, "score":[0,2], "half":[0,0], "frames":true,
