@@ -1,0 +1,166 @@
+# Video seconds | clock | player | touches[.box] | tags | optional note
+13.83 00:00 F 1 pD Kickoff
+14.83 00:21 D 2 pF
+15.66 00:40 F 2 pR
+17.16 01:14 R 2 pT
+18.33 01:41 T 2 pG line
+19.66 02:11 G 2 pS
+20.83 02:38 S 2 pF line third
+23.33 03:35 F 4 beat:h Carries past Chiellini down the right
+26 04:35 F 4 miss Cross cut out near the box
+27.33 05:06 u 2 int pm ~ Gerrard and Dunga overlap on the cross
+29.17 05:47 m 2 pr
+30.33 06:13 r 2 pf line
+31.83 06:47 f 2 miss
+32.5 07:03 N 1 int win:k Steps across Kvaratskhelia
+33.5 07:25 N 2 pR
+34.33 07:45 R 1 foulby:m ~ Advantage signaled after contact
+35.5 08:12 R 2 pF line
+40.16 09:57 F 7 miss Overhits the ball toward Maldini
+45.83 11:24 n 1 throw:u Throw-in
+46.83 11:46 u 2 pm
+48.66 12:28 m 2 pv line
+50.83 13:18 v 2 lost:M
+50.83 13:18 M 1 tackle:v
+54.33 14:37 M 4 lost:n ~ Ball squeezed loose on touchline
+54.33 14:37 n 1 tackle:M
+55.33 15:00 v 1 rec pm line third
+59.33 16:31 m 5.1 carry ~ Flick at the edge of the area
+61.16 17:12 m 2.2 wood:12:7:foot:1:0:0 Crossbar confirmed at 01:01.90. No keeper contact visible
+64.83 18:36 R 0 review ~ Corner after the rebound. Last contact unclear so no clearance credited
+70.33 19:36 l 1 pf long Corner from the far side
+71.66 20:06 f 1.1 saved:8:3:head:1:0.35:0 air:T Contested header
+72.33 20:21 C 1 save
+73 20:36 C 1 pF Short release
+74.83 21:18 F 3 beat:b Turns away from Baresi inside own box
+76.33 21:53 F 2 pM
+77.33 22:15 M 2 pG line
+79 22:54 G 2 beat:m Evades slide
+79.33 23:01 G 1 pD line
+86.67 25:48 D 11 fail:u Long run up the left ends in a challenge
+86.67 25:48 u 1 tackle:D Ball out for a corner
+94.33 27:31 R 1 pT long Corner to the edge of the box
+96.16 28:12 T 1.1 saved:16:1:head:1:0.24:0 air:m ~ Looping header toward goal. Could be a knockdown
+98.16 28:58 c 1 save Catches above Doué
+100.16 29:44 c 1 pv long line
+102.5 30:37 v 1 pm
+104.33 31:18 m 2 lost:G
+104.33 31:18 G 1 tackle:m
+105.5 31:45 G 2 pR line third
+108.17 32:45 R 4 pD line ~ Through ball to the runner in the centre
+109 33:05 D 1.1 blocked:10:1:foot:1:0:0 ~ Shooting motion meets Baresi at contact. Could also be a tackle before release
+109 33:05 b 1 block ~ Deflection at source
+111 33:50 b 2 rec pn
+112.83 34:32 n 2 pv long line
+115 35:21 v 1 pm
+116.83 36:03 m 2 pv line
+121.33 37:45 v 5 beat:T Pushes past Thuram on the wing
+124 38:45 v 4 pn Cutback
+125 39:09 n 1 beat:S ~ Turns past white Messi
+125.83 39:27 n 2 pm
+127.17 39:57 m 2 saved:19:2:foot:1:0.29:0 From outside the D
+127.83 40:12 C 1 save
+132.83 42:06 C 1 miss long Long distribution
+134.67 42:48 r 1 air:R ~ De Rossi emerges with the second ball
+136.67 43:33 r 2 rec pk third
+138.33 44:11 k 2 pf
+139.17 44:30 f 2 pv line
+140.67 45:00+2 v 3.1 saved:16:1:foot:1:0.81:1 Near the box line
+141.33 45:00+2 C 1 save Tips over for a corner
+147.5 45:00+2 l 1 miss long Corner
+148.33 45:00+2 P 1 clear air:h Heads away from Chiellini
+151.67 45:00+2 S 2 rec beat:m Escapes slide
+154 45:00+2 S 3 carry Halftime whistle
+163.83 45:02 f 1 pk ~ Second-half kickoff
+164.67 45:20 k 1 pr
+166.33 45:58 r 3 pl ~ Release under pressure
+167.5 46:24 l 2 pr
+168.67 46:51 r 2 pk line
+170.17 47:25 k 2 pl
+173 48:30 l 4 pk line third
+176.67 49:53 k 5.1 fail:G Tries to turn inside
+176.67 49:53 G 1 tackle:k
+177.67 50:15 G 2 pD line long
+179.83 51:05 D 3 lost:r
+179.83 51:05 r 1 tackle:D Sliding challenge
+181.83 51:50 f 2 rec pl
+183.17 52:21 l 2 pf
+184.5 52:51 f 2.2 lost:N ~ Two white defenders converge
+184.5 52:51 N 1 tackle:f ~ Shared challenge with Thuram
+186 53:25 l 1 rec lost:T
+186 53:25 T 1 tackle:l
+186.5 53:36 G 1 rec
+187.17 53:51 G 1 pD line
+189.67 54:48 D 3 pF
+194.33 56:35 F 7 foulby:h Free kick awarded after contact
+202.33 58:15 B 1 miss long Lofted free kick
+203.83 58:48 h 1 clear air:G Beats Gerrard to the delivery
+206.83 59:57 B 2 rec pM long Switch after clearance
+208.83 60:42 M 2 pG
+209.83 61:04 G 2 pN
+212.33 62:01 N 3 pD third
+214.83 62:59 D 3 pG line
+216.33 63:32 G 2.1 fail:b ~ Baresi challenges before Mendes collects
+216.33 63:32 b 1 tackle:G ~ Crowded edge of area
+217.33 63:55 n 2 rec pv line
+218.67 64:26 v 2 pf line
+219.83 64:51 f 2 pk
+221.17 65:22 k 1 miss
+222.17 65:45 P 2 int pM
+223.83 66:23 M 2 pR
+225 66:50 R 2 pD line
+227.17 67:39 D 3 beat:u
+229.83 68:39 D 4 fail:r
+229.83 68:39 r 1 tackle:D
+231.17 69:09 r 2 pv line
+232.67 69:43 v 1 pm
+233.83 70:10 m 2 pf
+235.33 70:45 f 2 pl long Switch to right
+238.17 71:48 l 2 pk
+240.5 72:42 k 3 pm
+242 73:16 m 2 pf third
+243.67 73:54 f 2 pk
+244.5 74:12 k 2 fail:P ~ Ball pops up in the challenge
+244.5 74:12 P 1 tackle:k
+246.67 75:02 G 2 rec win:k Shields bouncing ball
+247.17 75:14 G 1 pD line
+249.5 76:06 D 3 fail:u
+249.5 76:06 u 1 tackle:D Starts move for first goal
+250.83 76:36 u 2 pf line third Through the middle to Ronaldo
+251.67 76:56 f 1 goal:18:1:foot:0:0.76:1 First-time strike from just outside the area
+257.5 77:14 G 0 sub:J Gerrard off at 77:14
+257.5 77:14 k 0 sub:y Kvaratskhelia off at 77:14
+259.17 77:17 F 1 pB Kickoff
+260.33 77:43 B 2 pR
+262.67 78:36 R 3 pB
+263.5 78:55 B 1 pF line third
+265.67 79:44 F 2 lost:b
+265.67 79:44 b 1 tackle:F
+267.17 80:18 b 2 pl
+268.5 80:49 l 2 pr
+269.83 81:19 r 2 pm line
+271 81:45 m 1 pf line
+272.33 82:16 f 2 py line
+277.33 84:09 y 7 pf Cross from the right
+278.67 84:40 f 1.1 saved:8:0:head:1:0.77:1 air:T ~ Defender ID from position and shirt
+279.17 84:51 C 1 save Pushes behind
+286 85:51 l 1 pf long Corner
+287.67 86:29 f 1.1 saved:12:2:head:1:0.76:1 air:T Header from another corner
+288.17 86:41 C 1 save Another corner
+293.5 87:41 l 1 ph long Corner to Chiellini
+295 88:15 h 1.1 goal:11:1:head:0:0.91:1 Header inside the post
+301.67 88:32 F 1 pD Kickoff
+302.33 88:47 D 1 pR
+303.33 89:09 R 2 pF
+304.33 89:33 F 2 miss Intended for Mbappé
+304.83 89:43 y 1 int
+305.5 89:59 y 2 pl
+306.67 90:00+2 l 1 py
+308.17 90:00+2 y 1 pr
+309.83 90:00+2 r 2 py line
+311.67 90:00+2 y 3 beat:R
+314.83 90:00+2 y 5.1 beat:P Cuts back as Pepe slides
+317.33 90:00+2 y 4.2 pm line Lifted ball to Messi
+317.83 90:00+2 m 1.1 saved:10:1:head:0:0.13:0 Diving header
+318.17 90:00+2 C 1 save
+320.17 90:00+2 C 1 release Whistle before reception

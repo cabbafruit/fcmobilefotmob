@@ -1,0 +1,19 @@
+{
+  "title":"Game 1", "video":"Game 1.MP4", "recorded":"2026-12-16T08:38:53Z",
+  "sha256":"d78aabec66946b9ac206ac438947b92222b55a74f2046a7461e94715770b3632",
+  "minutes":90, "score":[0,2], "half":[0,0], "frames":true,
+  "sides":[
+    {"name":"spursjf","lines":[["C"],["N","P","T","M"],["B","R","G","S"],["D"],["F"]]},
+    {"name":"Xero","lines":[["c"],["n","h","b","l"],["u","r"],["m"],["v","f","k"]]}
+  ],
+  "goalMinutes":["78","89"],
+  "stills":{"Home XI":6,"Away XI":36,"Substitutions":1545,"Full time":1926,"Player of the match":2016},
+  "goalCards":[1520,1778],
+  "portraits":{
+    "C":[570,332],"N":[295,267],"P":[431,272],"T":[704,273],"M":[837,267],
+    "B":[319,139],"R":[444,161],"G":[689,161],"S":[815,142],"D":[568,135],"F":[568,31],
+    "c":[570,332],"n":[294,262],"h":[430,273],"b":[707,273],"l":[840,267],
+    "u":[445,165],"r":[687,166],"v":[413,49],"m":[566,139],"k":[725,50],"f":[568,31]
+  },
+  "notes":"Both spursjf attempts are borderline. Thuram’s header may have been a knockdown, and Doué met Baresi’s challenge at contact. Excluding both takes the home side from 0.29 xG to zero."
+}

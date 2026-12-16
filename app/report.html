@@ -1,0 +1,362 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FC Tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#172426;font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102526;color:white}main,.wrap{max-width:1160px;margin:auto;padding:22px 24px}small,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;font-weight:750;color:#536b6d}header small{color:#b8d0ce}.score{display:flex;align-items:center;justify-content:center;font-weight:750;gap:26px;font-size:clamp(21px,3.5vw,40px);letter-spacing:-.04em}.score b{font-size:1.4em;color:#a5f7ba}.dot{width:12px;height:12px;display:inline-block;background:#fff;border:1px solid #a6b4b9;border-radius:50%;margin-right:8px}.blue{background:#3580ff;border-color:#508cfa}header p{text-align:center;color:#d5e3e3;font-size:14px;margin:4px auto 20px}.flex,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#39504f;border-radius:10px;overflow:hidden}.strip div{text-align:center;padding:10px;background:#1e3738}.strip b{display:block;font-size:19px}.wrap{padding-bottom:18px}section{background:white;border-radius:14px;padding:18px;border:1px solid #e0e6e6;margin:0 0 14px;min-width:0}h1,h2,h3,p{margin:0 0 10px}h1{font-size:27px;letter-spacing:-.8px}h2{font-size:19px}p{color:#506165}button,select,input,.file{border:1px solid #d5dfde;border-radius:9px;padding:9px 12px;background:white;color:inherit;cursor:pointer;font:inherit;font-size:14px}button:hover,select:hover,.file:hover{background:#e9f4ee}button.on{background:#133d36;color:white;border-color:#133d36}nav{margin:0 0 17px}nav button{font-weight:650}button.link{padding:0;background:none;border:0;color:#00695d;font-weight:700;text-align:left}.metric{display:flex;justify-content:space-between;gap:8px;padding:9px;border-radius:7px}.metric:nth-of-type(odd){background:#f3f6f6}.metric b{white-space:nowrap}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{text-align:right;padding:11px 10px;border-bottom:1px solid #e6ecec}td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:white}th{background:#f3f6f6!important;color:#425858;font-weight:650}th button{font-size:13px;padding:0;border:0;background:none;font-weight:650}tr:hover td{background:#f3f8f7}.event{display:grid;grid-template-columns:86px 160px 1fr 60px;gap:10px;padding:13px 5px;align-items:center;border-bottom:1px solid #e4eaea}.event p,.muted{font-size:13px;color:#5b6d70;margin:3px 0}.flag{color:#945708;background:#fff1d7;font-size:12px;border-radius:4px;padding:2px 5px;font-weight:650}.goal{color:#08794c;font-weight:bold}.note{font-size:14px;line-height:1.5;margin:12px 0 18px}.bar{height:6px;width:100%;background:#e1ede7;overflow:hidden;border-radius:8px;margin-top:4px}.bar i{display:block;height:100%;background:#208662}.formula{background:#edf4f0;color:#184438;padding:10px;font-size:13px;border-radius:8px;font-family:ui-monospace,monospace;margin:8px 0;overflow-wrap:anywhere}dialog{padding:18px;width:min(94vw,900px);border:0;border-radius:15px;color:inherit}dialog::backdrop{background:#061815cc}img,video{width:100%;border-radius:8px;margin:8px 0}.group{margin:12px 0}.link:hover{text-decoration:underline}.foot{font-size:12px;color:#657675;margin:20px 0}#file{display:none}details{margin:14px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:740px){main,.wrap{padding:14px 10px}.score{gap:14px}.strip{grid-template-columns:1fr 1fr}.strip div{padding:6px}.panels{display:block}section{padding:12px}.event{grid-template-columns:69px 1fr 55px;gap:3px 7px}.event div:nth-child(3){grid-column:2/4;grid-row:2}.event button{grid-column:3;grid-row:1}.event b{font-size:14px}nav button{font-size:13px;padding:8px}.metric{font-size:14px}select,input{max-width:100%}.flex h1{width:100%}}
+
+/* Lineup and player stats */
+.lineup { padding: 22px; }
+.lineup-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.lineup-heading h1, .lineup-heading p { margin: 0; }
+.lineup-heading p { font-size: 14px; }
+.lineup-teams { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.lineup-team { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.lineup-team small { letter-spacing: .7px; }
+.team-key { width: 9px; height: 9px; border-radius: 50%; background: #23765f; }
+.away .team-key { background: #90602e; }
+.pitch {
+  position: relative; height: clamp(420px, 47vw, 546px); isolation: isolate;
+  border-radius: 12px; overflow: hidden; color: #f3fcfa;
+  background: repeating-linear-gradient(90deg, #133a38 0 10%, #163e3b 10% 20%);
+}
+.pitch-lines { position: absolute; inset: 4% 2.3%; border: 1px solid #85c0ac60; pointer-events: none; }
+.pitch-lines::before, .pitch-lines::after, .pitch-box, .pitch-box::before {
+  content: ""; position: absolute; border: 1px solid #85c0ac60;
+}
+.pitch-lines::before { top: 0; bottom: 0; left: 50%; border-width: 0 0 0 1px; }
+.pitch-lines::after { top: 50%; left: 50%; width: 15%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); }
+.pitch-box { top: 28%; bottom: 28%; width: 15%; }
+.pitch-box::before { top: 23%; bottom: 23%; width: 37%; }
+.pitch-box.home, .pitch-box.home::before { left: -1px; }
+.pitch-box.away, .pitch-box.away::before { right: -1px; }
+.pitch-player {
+  position: absolute; top: var(--y); left: var(--x); transform: translate(-50%, -50%);
+  display: grid; justify-items: center; align-content: center; gap: 4px; width: clamp(62px, 9vw, 104px);
+  min-height: 62px; padding: 2px 0; background: transparent; border: 0; border-radius: 8px; color: inherit;
+}
+.pitch-player:hover { background: #071f20a0; z-index: 1; }
+.pitch-player:focus-visible { outline: 2px solid #fff; outline-offset: 1px; z-index: 1; }
+.position-token {
+  display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px;
+  border: 1px solid #87d1b5; border-radius: 10px; background: #1f574a; color: #e6fff3;
+  font-size: 10px; font-weight: 800; letter-spacing: .3px;
+}
+.away .position-token { background: #594326; border-color: #d9aa68; color: #fff2d8; }
+.pitch-player-name { max-width: 100%; font-size: 12px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 1px 4px #061b19; }
+.pitch-token { position: relative; display: inline-flex; }
+.pitch-mark { position: absolute; top: -4px; right: calc(100% - 5px); color: #082620; background: #a7f1c6; border-radius: 5px; font-size: 9px; font-weight: 800; padding: 2px 4px; line-height: 13px; white-space: nowrap; }
+.rating-badge {
+  display: inline-grid; place-items: center; min-width: 32px; min-height: 22px; padding: 1px 5px;
+  border-radius: 6px; background: #def0ee; color: #183a38; font-size: 12px; font-weight: 800;
+  line-height: 1.15; white-space: nowrap;
+}
+.rating-high { background: #a8efc2; color: #102f21; }
+.rating-low { background: #ffdaac; color: #533614; }
+.rating-unavailable { background: #e1e7e7; color: #536563; }
+.pitch-token .rating-badge { position: absolute; left: calc(100% - 6px); top: -5px; min-height: 17px; min-width: 25px; padding: 1px 3px; font-size: 10px; }
+.sub-player .rating-badge { margin-left: auto; }
+.drawer-rating { flex: none; margin-left: auto; display: grid; justify-items: end; gap: 4px; }
+.drawer-rating .rating-badge { min-width: 46px; min-height: 30px; font-size: 17px; }
+.drawer-rating small { font-size: 10px; text-align: right; letter-spacing: .5px; }
+.rating-method dl { margin: 10px 0; }
+.rating-method dt { font-weight: 700; }
+.rating-method dd { margin: 0 0 8px; }
+.pitch-mark.subbed { color: #fff2d8; background: #332c22; border: 1px solid #d9aa68; padding: 1px 3px; }
+.substitutes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sub-heading { margin: 19px 0 8px; font-size: 16px; }
+.sub-player { display: flex; gap: 10px; align-items: center; text-align: left; }
+.sub-player b, .sub-player small { display: block; }
+.sub-player small { text-transform: none; letter-spacing: 0; }
+.sub-player .sub-time { color: #4e6463; font-size: 12px; }
+
+html:has(#player-drawer[open]) { overflow: hidden; }
+#player-drawer {
+  --player-accent: #bdf0d6;
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(100%, 540px);
+  max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; border-radius: 18px 0 0 18px;
+  background: #f3f5f6; box-shadow: -12px 0 44px #0a211f49; overflow: hidden;
+}
+#player-drawer.away { --player-accent: #f6cd8f; }
+#player-drawer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#player-drawer::backdrop { background: #0b1d20a3; }
+.drawer-top { background: #102526; color: white; padding: 19px 22px 18px; }
+.drawer-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.drawer-controls small { color: var(--player-accent); }
+.drawer-controls button { color: white; background: transparent; border-color: #54716d; padding: 6px 10px; }
+.drawer-controls button:hover { background: #345451; }
+.drawer-profile { display: flex; align-items: center; gap: 13px; margin-top: 16px; }
+.drawer-profile .position-token { width: 52px; height: 52px; font-size: 14px; }
+.drawer-profile h2 { margin: 0; font-size: 26px; line-height: 1.1; }
+.drawer-profile p { margin: 4px 0 0; color: #c3d6d3; font-size: 13px; }
+.drawer-stats { padding: 14px 18px; overflow-y: auto; overscroll-behavior: contain; }
+.drawer-stats section { margin-bottom: 12px; padding: 15px; }
+.drawer-stats h3 { font-size: 15px; }
+.drawer-stats dl { margin: 0; }
+.drawer-stats dt, .drawer-stats dd { margin: 0; }
+.drawer-stats dd { font-weight: 700; white-space: nowrap; }
+.drawer-stats .metric { gap: 10px; }
+.drawer-stats .player-highlight { background: #e3f3ea; border-color: #c4e6d3; }
+.drawer-stats .player-highlight p { margin: 0; color: #17483a; }
+.drawer-footer { padding: 12px 18px; background: white; border-top: 1px solid #e0e6e6; display: flex; gap: 10px; justify-content: space-between; }
+@media (max-width: 700px) {
+  .lineup { padding: 12px; }
+  .lineup-teams { margin-top: 4px; }
+  .lineup-team { font-size: 14px; gap: 5px; }
+  .lineup-team small { font-size: 10px; }
+  .pitch { height: 660px; background: repeating-linear-gradient(0deg, #133a38 0 10%, #163e3b 10% 20%); }
+  .pitch-player { left: calc(100% - var(--y)); top: var(--x); width: 78px; min-height: 49px; }
+  .pitch-player-name { font-size: 11px; }
+  .pitch-player .position-token { width: 29px; height: 29px; }
+  .pitch-lines { inset: 2.8% 5%; }
+  .pitch-lines::before { top: 50%; bottom: auto; left: 0; right: 0; border-width: 1px 0 0; }
+  .pitch-lines::after { width: 27%; }
+  .pitch-box { left: 23% !important; right: 23% !important; width: auto; height: 16%; }
+  .pitch-box::before { left: 23% !important; right: 23% !important; width: auto; height: 37%; }
+  .pitch-box.home, .pitch-box.home::before { top: -1px; bottom: auto; }
+  .pitch-box.away, .pitch-box.away::before { bottom: -1px; top: auto; }
+  .sub-time { display: none; }
+  .sub-player { gap: 6px; padding: 7px; }
+  #player-drawer { border-radius: 0; }
+}
+</style>
+<header><div class="wrap"><div class="flex space"><a href="/" style="color:#affac4">← Matches</a><small id="info"></small></div><div class="score" id="result"></div><p id="scorers"></p><div class="strip" id="strip"></div></div></header>
+<main><nav id="nav" aria-label="Match sections"></nav><div id="content"></div><div class="foot" id="foot"></div></main>
+<dialog id="player-drawer" aria-labelledby="player-name">
+  <div class="drawer-top">
+    <div class="drawer-controls">
+      <small id="player-team"></small>
+      <div class="flex">
+        <button type="button" onclick="stepPlayer(-1)" aria-label="Previous teammate">←</button>
+        <button type="button" onclick="stepPlayer(1)" aria-label="Next teammate">→</button>
+        <button type="button" onclick="el('player-drawer').close()" aria-label="Close player stats" autofocus>✕</button>
+      </div>
+    </div>
+    <div class="drawer-profile">
+      <span id="player-position" class="position-token"></span>
+      <div><h2 id="player-name"></h2><p id="player-match-role"></p></div>
+      <div class="drawer-rating"><div id="player-rating"></div><small>FC Tracker rating</small></div>
+    </div>
+  </div>
+  <div id="player-stats" class="drawer-stats" tabindex="0" role="region" aria-label="Player match statistics"></div>
+  <div class="drawer-footer">
+    <button type="button" onclick="openPlayerEvents()">View player events ↗</button>
+    <button type="button" class="on" onclick="el('player-drawer').close()">Done</button>
+  </div>
+</dialog>
+<dialog id="viewer"><div class="flex space"><b id="caption"></b><button onclick="el('viewer').close()">Close ✕</button></div><div id="frames"></div><video id="vid" controls muted playsinline hidden></video><div id="tools" class="flex"></div><p id="detail" class="note"></p><label class="file" for="file">Open original MP4 locally</label><input type="file" id="file" accept="video/*"><p class="muted" style="margin-top:14px">Optional playback uses a file on your device. No upload. HEVC playback depends on the browser.</p></dialog>
+<script>
+const D=/*GAME*/
+const meta=D.meta
+let pictures={}
+window.loadFrames=(id,frames)=>{if(id===D.id)pictures=frames}
+if(meta.frames){
+ const assets=document.createElement('script')
+ assets.src='/match/'+D.id+'/frames.js'
+ document.head.append(assets)
+}
+const el=id=>document.getElementById(id),P=D.players,S=D.stats,E=D.events,K=Object.values(D.groups).flat(),teams=Object.keys(D.teams);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const dot=t=>'<i class="dot '+(t===teams[1]?'blue':'')+'"></i>'
+const time=t=>String(Math.floor(Math.round(10*t)/600)).padStart(2,'0')+':'+((Math.round(t*10)%600)/10).toFixed(1).padStart(4,'0')
+function fmt(k,v){return Array.isArray(v)?v[1]?v.join('/')+' ('+Math.round(100*v[0]/v[1])+'%)':'—':D.floats.includes(k)?v.toFixed(2):v}
+const opt=(v,n,c)=>'<option value="'+v+'" '+(v===c?'selected':'')+'>'+esc(n)+'</option>'
+const playerOpts=i=>teams.map(t=>'<optgroup label="'+t+'">'+Object.keys(P).filter(j=>P[j].team===t).map(j=>opt(j,P[j].player+' · '+P[j].role,i)).join('')+'</optgroup>').join('')
+const totals=(k,fn)=>teams.map(t=>fn(D.teams[t][k])).join(' &nbsp;–&nbsp; ')
+el('strip').innerHTML=[['Shots',K[11],v=>v[1]],['On target',K[9],v=>v],['Model xG',K[3],v=>v.toFixed(2)],['Passes',K[7],v=>v.join('/')]].map(([n,k,f])=>'<div><small>'+n+'</small><b>'+totals(k,f)+'</b></div>').join('')
+const pages=['Match','Lineups','Compare','Shots','Event log','Methods']
+const formations=Object.fromEntries(meta.sides.map(side=>[side.name,{lines:side.lines,name:side.lines.slice(1).map(line=>line.length).join('-')}]))
+const goals=E.filter(e=>e.outcome==='goal')
+el('info').textContent=meta.title+' · '+new Date(meta.recorded).toLocaleDateString()+' · FT'+(meta.half?' · HT '+meta.half.join('–'):'')
+el('result').innerHTML=esc(teams[0])+' <b>'+meta.score.join(' – ')+'</b> '+esc(teams[1])
+el('scorers').textContent=goals.map((e,i)=>e.team+' · '+e.player+' '+(meta.goalMinutes?.[i]?meta.goalMinutes[i]+'′':e.clock)).join('   /   ')
+el('foot').innerHTML=esc(meta.video)+' · <a href="/match/'+D.id+'/players.csv">Player CSV</a> · <a href="/match/'+D.id+'/events.csv">Event CSV</a>'
+const substitutions = E.filter(event => event.action.startsWith('replaced by '))
+const depth = [6.5, 15.5, 26, 35.5, 45.2]
+const widthByLine = { 1: [50], 2: [34, 66], 3: [20, 50, 80], 4: [12.5, 37.5, 62.5, 87.5] }
+const ratings=Object.fromEntries(Object.entries(D.ratings).map(([id,r])=>[id,r?.score??null]))
+let page=0,who=null,group='Overview',side='',order='',reverse=true,filter='',kind='',term='',activeFrame=0,currentEvent=null
+function go(p){page=p;draw();window.scrollTo(0,0)}
+function logFor(i){filter=i;kind=term='';go(4)}
+function draw(){
+ el('nav').innerHTML=pages.map((p,i)=>'<button class="'+(i===page?'on':'')+'"'+(i===page?' aria-current="page"':'')+' onclick="go('+i+')">'+p+'</button>').join('')
+ el('content').innerHTML=[match,lineups,compare,shots,log,methods][page]()
+ if(page===4)listing()
+}
+function match(){
+ const bins=Array.from({length:30},()=>[0,0])
+ for(const e of E){
+   const minute=parseInt(e.clock)
+   const index=Math.min(29,Math.floor(minute*30/meta.minutes))
+   bins[index][teams.indexOf(e.team)]+=Number(e.xG)*10+e.box*.4+Number(e.action.includes('enters final third'))
+ }
+ const scale=Math.max(1,...bins.flat())
+ const graph=bins.map(pair=>'<div style="flex:1;display:grid;grid-template-rows:1fr 1fr;gap:2px"><div style="align-self:end;background:#168967;height:'+pair[0]*100/scale+'%"></div><div style="background:#356fc6;height:'+pair[1]*100/scale+'%"></div></div>').join('')
+ const metrics=keys=>keys.map(k=>'<div class="metric"><b>'+fmt(k,D.teams[teams[0]][k])+'</b>'+esc(k)+'<b>'+fmt(k,D.teams[teams[1]][k])+'</b></div>').join('')
+ const shots=teams.map(t=>D.teams[t]['Shot accuracy'][1])
+ const touch=teams.map(t=>D.teams[t].Touches)
+ const share=Math.round(100*touch[0]/Math.max(1,touch[0]+touch[1]))
+ return `<div class="panels"><section><h2>Attacking momentum</h2><small style="color:#168967">${esc(teams[0])}</small><div style="display:flex;height:148px;gap:3px">${graph}</div><small style="color:#356fc6">${esc(teams[1])}</small><div class="flex space"><span>0′</span><span>${meta.minutes/2}′</span><span>FT</span></div><p class="note">Each interval adds 10 × xG, 0.4 per box touch and 1 per final-third entry.</p></section>
+ <section><h2>Top stats</h2><div class="flex space"><b>${share}%</b>Touch share<b>${100-share}%</b></div><div style="height:9px;margin:8px 0 14px;border-radius:6px;background:linear-gradient(to right,#168967 ${share}%,#356fc6 ${share}%)"></div>
+ <div class="metric"><b>${shots[0]}</b>Total shots<b>${shots[1]}</b></div>${metrics([K[3],K[9],'Touches in opposition box','Accurate passes','Saves'])}</section></div>
+ <section><details><summary>All team stats</summary>${metrics(K)}</details>${esc(meta.notes||'')}<div class="flex">${Object.entries(meta.stills||{}).map(([label,n])=>'<button onclick="still('+n+',this.textContent)">'+esc(label)+'</button>').join('')}</div></section>`+lineups()
+}
+function ratingLabel(id) {
+  const score = ratings[id]
+  return score === null ? 'FC Tracker rating unavailable' : 'FC Tracker rating '+score.toFixed(1)+' out of 10'
+}
+function ratingBadge(id, decorative) {
+  const score = ratings[id]
+  const level = score === null ? ' rating-unavailable' : score >= 7 ? ' rating-high' : score < 6 ? ' rating-low' : ''
+  const label = decorative ? ' aria-hidden="true"' : ' role="img" aria-label="'+ratingLabel(id)+'"'
+  return '<span class="rating-badge'+level+'"'+label+'>'+(score === null ? '—' : score.toFixed(1))+'</span>'
+}
+function teamRating(team){
+ const values=Object.keys(P).filter(id=>P[id].team===team && ratings[id]!=null && +P[id].start===0).map(id=>ratings[id])
+ return values.length?(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1):'—'
+}
+function lineups() {
+  const teamHeaders = teams.map((team, index) => '<div class="lineup-team '+(index ? 'away' : 'home')+'"><span class="team-key"></span><b>'+esc(team)+'</b><small>'+formations[team].name+' · '+teamRating(team)+'</small></div>').join('')
+  const players = teams.map((team, index) => formations[team].lines.map((line, rank) =>
+    line.map((id, slot) => pitchPlayer(id, index, 6.5+38.7*rank/(formations[team].lines.length-1), widthByLine[line.length]?.[slot] ?? 100*(slot+.5)/line.length)).join('')
+  ).join('')).join('')
+  const bench = substitutions.map(event => {
+    const id = event.related
+    const player = P[id]
+    const teamClass = player.team === teams[0] ? 'home' : 'away'
+    return '<button class="sub-player '+teamClass+'" onclick="openPlayer(\''+id+'\')"><span class="position-token">'+esc(player.role)+'</span><span><b>'+esc(player.player)+'</b><small>For '+esc(event.player)+'</small></span>'+ratingBadge(id,false)+'<span class="sub-time">'+esc(event.clock)+'</span></button>'
+  }).join('')
+  return '<section class="lineup"><div class="lineup-heading"><h1>Starting lineups</h1><p>FC Tracker ratings out of 10. Select a player for their full stats.</p></div><div class="lineup-teams">'+teamHeaders+'</div><div class="pitch" role="group" aria-label="Starting players on the pitch"><div class="pitch-lines" aria-hidden="true"><i class="pitch-box home"></i><i class="pitch-box away"></i></div>'+players+'</div><h2 class="sub-heading">Substitutes used</h2><div class="substitutes">'+bench+'</div></section>'
+}
+function pitchPlayer(id, away, depthFromGoal, widthFromLeft) {
+  const player = P[id]
+  const stats = S[id]
+  const x = away ? 100 - depthFromGoal : depthFromGoal
+  const y = away ? 100 - widthFromLeft : widthFromLeft
+  const sub = substitutions.find(event => event.id === id)
+  const label = [player.player, player.team, player.role, ratingLabel(id)]
+  let marker = ''
+  if (stats.Goals || stats.Assists) {
+    if (stats.Goals) label.push(stats.Goals + (stats.Goals === 1 ? ' goal' : ' goals'))
+    if (stats.Assists) label.push(stats.Assists + (stats.Assists === 1 ? ' assist' : ' assists'))
+    const marks = [stats.Goals && stats.Goals+'G', stats.Assists && stats.Assists+'A'].filter(Boolean)
+    marker = '<span class="pitch-mark" aria-hidden="true">'+marks.join(' · ')+'</span>'
+  } else if (sub) {
+    label.push('substituted at '+sub.clock)
+    marker = '<span class="pitch-mark subbed" aria-hidden="true">↓</span>'
+  }
+  const point=meta.portraits?.[id]
+  const face=point?'<span class="position-token" style="border-radius:50%;background-image:url(/match/'+D.id+'/'+(away?'away':'home')+'.jpg);background-position:'+ (16-point[0])+'px '+(16-point[1])+'px"></span>':'<span class="position-token">'+esc(player.role)+'</span>'
+  return '<button class="pitch-player '+(away ? 'away' : 'home')+'" style="--x:'+x+'%;--y:'+y+'%" onclick="openPlayer(\''+id+'\')" aria-label="'+esc(label.join(', '))+'"><span class="pitch-token">'+face+marker+ratingBadge(id,true)+'</span><span class="pitch-player-name">'+esc(player.player)+'</span></button>'
+}
+function openPlayer(id) {
+  who = id
+  const player = P[id]
+  const stats = S[id]
+  const drawer = el('player-drawer')
+  drawer.classList.toggle('away', player.team !== teams[0])
+  el('player-team').textContent = player.team
+  el('player-position').textContent = player.role
+  el('player-name').textContent = player.player
+  el('player-rating').innerHTML = ratingBadge(id, false)
+  const sub = substitutions.find(event => event.id === id || event.related === id)
+  el('player-match-role').textContent = !sub ? 'Starter' : (sub.id === id ? 'Subbed off at ' : 'Subbed on at ')+sub.clock
+  const highlights = []
+  if (stats.Goals) highlights.push('Scored '+stats.Goals+(stats.Goals === 1 ? ' goal' : ' goals'))
+  if (stats.Assists) highlights.push('Provided '+stats.Assists+(stats.Assists === 1 ? ' assist' : ' assists'))
+  if (stats.Saves) highlights.push('Made '+stats.Saves+(stats.Saves === 1 ? ' save' : ' saves'))
+  if (stats['Chances created']) {
+    const count = stats['Chances created']
+    highlights.push('Created '+count+(count === 1 ? ' chance' : ' chances'))
+  }
+  if (!D.ratings[id]) highlights.push('Insufficient observed play')
+  const highlight = highlights.length ? '<section class="player-highlight"><h3>Highlights</h3><p>'+highlights.join(' · ')+'</p></section>' : ''
+  const sections = Object.entries(D.groups).map(([title, keys]) => {
+    const rows = keys.map(key => '<div class="metric"><dt>'+esc(key)+'</dt><dd>'+fmt(key,stats[key])+'</dd></div>').join('')
+    return '<section><h3>'+(title === 'Overview' ? 'Top stats' : title)+'</h3><dl>'+rows+'</dl></section>'
+  }).join('')
+  const body = el('player-stats')
+  const rating=D.ratings[id]
+  const breakdown=rating?'<section><details><summary>'+rating.role+' · Rating breakdown</summary>Starting score 6.0'+Object.entries(rating.parts).map(([k,v])=>'<div class="metric">'+k+'<b>'+(v>=0?'+':'')+v.toFixed(2)+'</b></div>').join('')+'</details></section>':''
+  body.innerHTML = highlight+breakdown+sections+'<p class="muted">Touch and challenge counts are estimates. See Methods for how each stat is counted.</p>'
+  if (!drawer.open) drawer.showModal()
+  body.scrollTop = 0
+}
+function stepPlayer(direction) {
+  const team = P[who].team
+  const roster = formations[team].lines.flat().concat(substitutions.filter(event => event.team === team).map(event => event.related))
+  const next = (roster.indexOf(who) + direction + roster.length) % roster.length
+  openPlayer(roster[next])
+}
+function openPlayerEvents() {
+  el('player-drawer').close()
+  logFor(who)
+  el('content').querySelector('select').focus()
+}
+el('player-drawer').addEventListener('click', event => {
+  const drawer = event.currentTarget
+  if (event.target !== drawer) return
+  const bounds = drawer.getBoundingClientRect()
+  if (event.clientX < bounds.left || event.clientX > bounds.right) drawer.close()
+})
+function sortKey(j){const k=K[j];reverse=order===k?!reverse:true;order=k;draw()}
+function compare(){
+ const ks=D.groups[group],ids=Object.keys(P).filter(i=>!side||P[i].team===side)
+ const score=i=>Array.isArray(S[i][order])?S[i][order][0]:S[i][order]
+ if(order)ids.sort((a,b)=>(score(a)-score(b))*(reverse?-1:1))
+ return '<section><div class="flex space"><h1>Compare players</h1><select aria-label="Team" onchange="side=this.value;draw()">'+opt('','Both teams',side)+teams.map(t=>opt(t,t,side)).join('')+'</select></div><div class="flex group">'+Object.keys(D.groups).map(g=>'<button class="'+(g===group?'on':'')+'" onclick="group=this.textContent;order=\'\';draw()">'+g+'</button>').join('')+'</div><p class="muted">Sort by column. For ratios, sorting uses the number of successes. Scroll across for every field.</p><div class="scroll"><table><thead><tr><th>Player</th>'+ks.map(k=>'<th><button onclick="sortKey('+K.indexOf(k)+')">'+k.replace(/Expected .+?\((.+?)\)/,'$1')+(k===order?(reverse?' ↓':' ↑'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+ids.map(i=>'<tr><td>'+dot(P[i].team)+'<button class="link" onclick="openPlayer(\''+i+'\')">'+P[i].player+'</button></td>'+ks.map(k=>'<td>'+fmt(k,S[i][k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>'
+}
+function shots(){return '<section><h1>Shot review</h1><p>Open any time to see the source frames. Location, pressure and placement are visual estimates.</p><div class="scroll"><table><tr>'+['Video','Clock','Team','Shooter','Setup','Outcome','Distance','xG','xGOT'].map(h=>'<th>'+h+'</th>').join('')+'</tr>'+E.map((e,i)=>e.outcome?'<tr><td><button class="link" onclick="show('+i+')">'+time(e.video)+' ↗</button></td><td>'+e.clock+'</td><td>'+dot(e.team)+e.team+'</td><td>'+e.player+'</td><td>'+(e.creator||'—')+'</td><td class="'+(e.outcome==='goal'?'goal':'')+'">'+(e.review?'<span class="flag">Review</span> ':'')+e.outcome+' · '+e.body+'</td><td>'+e.distance_m+' m</td><td>'+e.xG.toFixed(2)+'</td><td>'+e.xGOT.toFixed(2)+'</td></tr>':'').join('')+'</table></div><p class="note">Woodwork counts as off target. A blocked shot counts toward total shots only. xGOT is zero for both outcomes.</p></section>'}
+function log(){return '<section><h1>Event log</h1><div class="flex"><select aria-label="Player filter" onchange="filter=this.value;listing()">'+opt('','All players',filter)+playerOpts(filter)+'</select><select aria-label="Type" onchange="kind=this.value;listing()">'+['','Review','Shots','Passes','Duels','Changes'].map(k=>opt(k,k||'All actions',kind)).join('')+'</select><input aria-label="Search events" oninput="term=this.value;listing()" placeholder="Search actions" value="'+esc(term)+'"></div><p class="note" id="count"></p><div id="list"></div></section>'}
+function listing(){let count=0;el('list').innerHTML=E.map((e,i)=>{
+ if(filter&&e.id!==filter&&!e.related.includes(filter))return ''
+ if(![e.player,e.action,e.note,e.team,e.creator].join(' ').toLowerCase().includes(term.toLowerCase()))return ''
+ if(kind&&!({Review:e.review,Shots:e.outcome,Passes:e.action.includes('pass'),Duels:/dribble|aerial|foul|ground|tackled/.test(e.action),Changes:e.action.includes('replaced')})[kind])return ''
+ count++
+ return '<div class="event"><div><b>'+e.clock+'</b><p>'+time(e.video)+'</p></div><div>'+dot(e.team)+'<b>'+e.player+'</b><p>'+e.team+'</p></div><div>'+(e.review?'<span class="flag">Review</span> ':'')+esc(e.action)+'<p>'+esc(e.note)+'</p></div><button class="link" onclick="show('+i+')">View ↗</button></div>'}).join('')
+ el('count').textContent=count+' entries. The first time is the game clock. The second is the video time. Filters include players on both sides of an action. A tackle and its corresponding loss have separate rows.'
+}
+function methods(){return `<section><h1>How the match was scored</h1>
+<p>Reviewed actions from the recording drive these estimates. A review flag marks uncertain decisions. Ratings start at 6 and add seven weighted contributions, capped at 1–10. Unobserved players receive a dash. See each player for their breakdown.</p>
+<details><summary>Position multipliers</summary><div class="scroll"><table><tr><th>Position</th>${D.categories.map(k=>'<th>'+k+'</th>').join('')}</tr>${Object.entries(D.profiles).map(([role,weights])=>'<tr><td>'+role+' · '+D.positions[role]+'</td>'+weights.map(w=>'<td>'+w+'</td>').join('')+'</tr>').join('')}</table></div></details>
+<h2>Passing and creation</h2><p>Divide successful passes by all attempted passes. A completion requires the next controlled touch by the intended teammate. Corners, free kicks and keeper distributions count. Throw-ins, emergency clearances and releases cut off by the whistle are excluded. A long ball travels an estimated 25 m or more. A final-third pass crosses into the attacking third. A line break takes the ball beyond a visible defensive or midfield line of two or more opponents. Only completions earn the last two credits.</p>
+<p>One chance created goes to the passer when the receiver shoots within four video seconds with no intervening change of possession. xA equals the sum of those shots’ xG. A carry by that same receiver may occur in between. This definition gives no xA for a dangerous pass without a shot. xG + xA uses unrounded values.</p>
+<h2>Finishing model</h2><p>Distances use the visible box, penalty spot and goal as scale references. The depth x is measured from the goal line and y is the absolute offset from centre. Distance d is the straight-line distance to goal centre. The angle a is the visible opening between the two posts in radians. H is 1 for a header and P is 1 for immediate pressure, otherwise 0.</p>
+<div class="formula">a = atan2(3.66 − y, x) − atan2(−3.66 − y, x)<br>z = −0.62 − 0.112d + 1.30a − 0.63H − 0.34P<br>xG = 1 / (1 + exp(−z))</div>
+<p>Goals and saves count on target. Wide, high and woodwork attempts are off target. Blocked efforts enter the denominator for accuracy only. Penalties receive 0.76 xG and are excluded from non-penalty xG. A non-goal with at least 0.30 xG is a big chance missed.</p>
+<div class="formula">xGOT = sigmoid(z − 0.85 + 2.2L + 0.60V) for shots on target</div>
+<p>L rates estimated placement from 0 at the centre to 1 near a corner. V is 1 for a visibly fast finish, otherwise 0. Other attempts receive zero xGOT. These weights are hand-selected. No FC Mobile telemetry or fitted probability model was available. Use them to compare the chances in this game.</p>
+<h2>Touches, dribbles and duels</h2><p>Touches are estimated visible contacts per sequence, including control, pushes while running, passes, defensive contacts, keeper handling and shots. A contact inside or on the opponent’s penalty-area line also counts as a box touch. A dribble is a direct attempt to beat an opponent. Getting past while retaining the ball wins it and gives the opponent a dribbled-past event. Losing control directly to a challenge counts as dispossession. A failed dribble can also be a dispossession.</p>
+<p>Each resolved ground challenge, successful take-on, tackle or foul gives one winner and one loser. A tackle and its paired dispossession count as one duel. Contested headers are separate aerial duels. Uncontested headers are excluded from duels. Winning percentages use resolved contests only. Fouls require a restart or visible advantage signal, with the victim and offender paired. Offside requires an identifiable ruling.</p>
+<h2>Defending</h2><p>A tackle knocks the ball away from a carrier. A block stops a shot. A clearance removes immediate danger without targeting a teammate. An interception cuts out a pass. Their sum gives defensive contributions. Recoveries are separate pickups of a free ball. A keeper stop of an on-target shot counts as a save. Rates display a dash with no attempts.</p></section>`}
+function frame(k){
+ activeFrame=k
+ el('vid').pause();el('vid').hidden=true
+ el('frames').innerHTML=pictures[k]?'<img alt="Recording at '+time((k+.5)/6)+'" src="data:image/jpeg;base64,'+pictures[k]+'">':'<p>Frame unavailable. Open your local recording to play this time.</p>'
+}
+function still(k,title){
+ currentEvent=null;el('caption').textContent=title;el('tools').innerHTML=''
+ el('detail').textContent='Recording · '+time((k+.5)/6)
+ frame(k);el('viewer').showModal()
+}
+function closeup(){
+ el('vid').pause();el('vid').hidden=true
+ el('frames').innerHTML='<img alt="Crossbar at 61.9 seconds" src="data:image/jpeg;base64,'+pictures.wood+'">'
+}
+function show(i){
+ const e=E[i];currentEvent=e
+ el('caption').textContent=e.team+'  /  '+e.player+'   ·   '+e.clock+'   ·   '+e.action
+ frame(e.frame)
+ el('tools').innerHTML=(e.outcome?[-3,0,3,5,8]:[-3,0,3]).map(k=>'<button onclick="frame('+(e.frame+k)+')">'+time(e.video+k/6)+'</button>').join('')+'<button class="on" onclick="play()">Play locally</button>'
+ if(e.outcome==='wood'&&pictures.wood)el('tools').innerHTML+='<button onclick="closeup()">Crossbar close-up</button>'
+ if(e.outcome==='goal'&&meta.goalCards)el('tools').innerHTML+='<button onclick="frame('+(meta.goalCards[goals.indexOf(e)])+')">Goal card</button>'
+ el('detail').textContent=(e.review?'Review · ':'')+e.note+'  '+e.touches+' estimated contacts, '+e.box+' in the opposition box.'+(e.outcome?'  '+e.distance_m+' m · '+e.angle_deg+'° opening · pressure '+e.pressure+' · placement '+e.placement+' · pace '+e.pace+' · xG '+e.xG.toFixed(2)+' · xGOT '+e.xGOT.toFixed(2):'')
+ el('viewer').showModal()
+}
+let url
+function play(){
+ if(!url){el('file').click();return}
+ let v=el('vid');v.hidden=false;el('frames').innerHTML='';v.currentTime=Math.max(0,(activeFrame+.5)/6-1.7);v.play().catch(()=>{el('frames').textContent='Playback unavailable. Try a browser with HEVC support.'})
+}
+el('file').onchange=function(){if(!this.files.length)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(this.files[0]);el('vid').src=url;play()}
+el('viewer').onclose=()=>el('vid').pause()
+draw()
+</script></html>
