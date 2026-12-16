@@ -1,0 +1,156 @@
+16.08 00:00 F 1.0 pD Kickoff
+16.88 00:18 D 1.0 pS
+17.87 00:40 S 1.0 pD
+23.333 02:42 D 10.0 fail:f
+23.333 02:42 f 1.0 tackle:D
+25.66 03:48 f 3.0 pk line
+27.62 04:32 k 3.0 beat:P
+28.95 05:02 k 3.0 beat:N
+32.36 06:10 k 5.1 lost:T
+32.36 06:10 T 1.0 tackle:k Sliding challenge
+33.91 06:45 T 2.0 pN
+34.97 07:09 N 2.0 pB
+36.44 07:42 B 2.0 pR
+38.08 08:19 R 3.0 pG
+38.66 08:32 G 1.0 pS
+40.68 09:19 S 3.0 pD line
+41.72 09:42 D 2.0 pF line
+44.68 10:49 F 5.0 beat:n
+48.83 12:24 F 6.4 fail:r
+48.83 12:24 r 1.0 tackle:F ~ De Rossi emerges with ball as Mendes closes from behind
+49.32 12:35 r 1.0 pu
+50.31 12:57 u 1.0 pf long line
+52.54 13:48 f 2.0 pm
+54.06 14:22 m 2.0 pv line third
+59.65 16:29 v 7.2 miss Cross to far post
+60.77 16:55 N 1.0 clear air:k Heads away before Kvaratskhelia
+63.32 17:53 f 1.0 rec
+64.97 18:30 f 3.0 pm
+66.57 19:07 m 2.0 fail:M
+66.57 19:07 M 1.0 tackle:m
+68.46 19:50 M 3.0 pG
+69.53 20:14 G 2.0 pS
+72.46 21:20 S 5.0 pD line
+75.17 22:23 D 4.0 beat:h Spins past Chiellini
+79.75 24:06 D 8.0 goal:21:7:foot:1:0.91:1 Cuts inside and curls over Buffon
+86.36 24:27 f 1.0 pr Kickoff
+89.93 25:49 r 4.0 miss ~ Ball runs past Kvaratskhelia without a clear touch
+91.13 26:16 B 1.0 int
+93.56 27:11 B 4.0 pT
+94.96 27:43 T 2.0 pG
+97.13 28:33 G 4.0 pD line long
+102.43 30:33 D 8.0 pR third
+104.500 31:19 R 3.0 lost:b
+104.500 31:19 b 1.0 tackle:R Pokes loose
+105.06 31:33 G 1.0 rec
+105.73 31:48 G 1.0 pN
+108.48 32:50 N 5.0 miss
+109.08 33:04 u 1.0 int
+109.81 33:20 u 1.0 pk long line
+111.83 34:06 k 3.0 pf
+112.32 34:17 f 1.0 pm line First-time through ball
+116.98 36:04 m 7.0 goal:21:1:foot:0:0.59:0 Chips the advancing keeper after a long run
+123.52 36:28 F 1.0 pS Kickoff
+124.57 36:52 S 2.0 pD
+127.48 37:58 D 5.0 beat:v
+127.69 38:03 D 1.0 pS line
+131.96 39:40 S 6.0 pD third
+136.47 41:23 D 8.0 wide:22:5:foot:0:1:1 Curl goes over and behind for a goal kick
+142.34 42:34 c 1.0 pl Goal kick
+144.71 43:28 l 2.0 pm long line
+146.42 44:07 m 1.0 pk
+147.8 44:38 k 1.0 pf
+149.38 45:00 f 3.0 pk third Sliding return pass
+151.88 45:00 k 3.0 pf Cutback
+152.96 45:00 f 2.0 miss ~ Through ball contested by Maldini and Messi
+154.34 45:00 N 1.0 rec ~ Loose ball after shoulder challenge
+154.95 45:00 N 1.0 release Half-time whistle
+165.12 45:00 f 1.0 pm Kickoff
+166.04 45:21 m 1.0 pr
+167.47 45:53 r 3.0 pu long
+169.54 46:40 u 2.0 pn
+172.20 47:41 n 5.0 pf third
+173.500 48:08 f 2.0 lost:T
+173.500 48:08 T 1.0 tackle:f
+174.06 48:23 G 1.0 rec
+174.94 48:43 G 2.0 pS
+176.50 49:18 S 3.0 carry Runs ball out at touchline
+181.76 51:18 n 1.0 throw:v
+182.33 51:31 v 1.0 pf
+183.47 51:57 f 2.0 pm line
+185.000 52:31 m 2.0 fail:T
+185.000 52:31 T 1.0 tackle:m
+185.56 52:44 R 1.0 rec
+186.89 53:15 R 3.0 lost:f
+186.89 53:15 f 1.0 tackle:R
+188.05 53:41 f 2.0 pm
+190.89 54:45 m 5.0 pf
+192.667 55:24 f 3.0 fail:P
+192.667 55:24 P 1.0 tackle:f
+193.55 55:45 G 1.0 rec
+193.78 55:51 G 1.0 pS
+195.06 56:20 S 2.0 pD line
+196.95 57:14 D 3.0 beat:h Turn away from Chiellini
+198.55 57:40 D 3.0 pF
+199.71 58:05 F 2.0 pD third
+203.01 59:21 D 6.0 lost:h
+203.01 59:21 h 1.0 tackle:D
+204.59 59:56 b 1.0 pr
+206.13 60:31 r 3.0 pf line
+207.87 61:11 f 2.0 pk
+210.69 62:15 k 3.0 pm line third Through ball between defenders
+213.55 63:20 m 3.1 goal:15:3:foot:0:0.85:1 Beats the advancing keeper
+219.64 63:36 F 1.0 pD Kickoff
+220.74 64:01 D 2.0 pF
+221.34 64:15 F 1.0 pD
+223.02 64:53 D 3.0 beat:m
+224.88 65:35 D 3.0 carry
+226.62 66:15 D 3.0 beat:u
+227.38 66:32 D 1.0 fail:n
+227.38 66:32 n 1.0 tackle:D
+228.43 66:56 n 2.0 pv
+231.95 68:16 v 5.0 beat:T
+235.45 69:36 v 5.1 miss ~ Low cross glances off Ronaldo without clear control
+236.6 70:03 f 0.0 review ~ Ball skips up off foot with no clear shooting motion
+237.74 70:28 C 1.0 rec Collects loose ball
+239.93 71:18 C 1.0 pR
+241.55 71:55 R 1.0 pB
+247.85 74:18 B 9.0 pF
+249.04 74:45 F 1.0 lost:h
+249.04 74:45 h 1.0 tackle:F
+249.94 75:06 h 1.0 pu
+251.04 75:30 u 2.0 pv line
+252.22 75:57 v 1.0 pf
+253.99 76:37 f 2.0 pv third
+256.34 77:31 v 3.0 pf
+257.82 78:05 f 2.0 pm line
+258.7 78:25 m 1.1 goal:12:3:foot:0:0.50:1 First-time finish
+264 78:37 G 0.0 sub:J
+265.95 78:38 F 1.0 pB Kickoff
+267.17 79:05 B 2.0 pR
+269.03 79:48 R 3.0 pN
+270.46 80:20 N 2.0 pB
+278.37 83:20 B 12.0 fail:k
+278.37 83:20 k 1.0 tackle:B
+279.88 83:54 k 2.0 pr
+281.36 84:28 r 2.0 pm line
+283.38 85:14 m 3.0 pv
+284.88 85:48 v 2.0 beat:M
+288.43 87:19 v 5.0 beat:P
+290.41 87:54 v 3.2 miss Cross
+291.31 88:15 C 1.0 int Claims cross ahead of Messi
+293.11 88:55 C 1.0 pP
+293.82 89:12 P 1.0 pR
+294.46 89:26 R 1.0 pN
+296.3 90:00+3 N 2.0 pD line
+299.84 90:00+3 D 5.0 beat:b
+301.333 90:00+3 D 2.0 fail:r
+301.333 90:00+3 r 1.0 tackle:D ~ De Rossi challenges before Baresi collects
+301.87 90:00+3 b 1.0 rec
+302.42 90:00+3 b 1.0 pr
+303.52 90:00+3 r 2.0 pf
+304.51 90:00+3 f 1.0 pk line third
+306.53 90:00+3 k 3.0 carry Heavy touch into area
+308.72 90:00+3 P 1.0 rec
+309.84 90:00+3 P 2.0 pC
+310.81 90:00+3 C 2.0 release Whistle before reception

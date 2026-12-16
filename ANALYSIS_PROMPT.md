@@ -1,0 +1,109 @@
+# FC Tracker master analysis prompt
+
+Analyze every new FC Mobile recording in parallel and update the local tracker website. Follow AGENTS.md in this checkout. If I specify games or a folder, limit the run to that scope. Skip duplicates and previously reviewed games unless explicitly asked to revisit them. Work through preparation, observation, validation and export. Do not commit or push unless requested.
+
+## 1. Establish the match
+
+- Run `python3 tracker.py --prepare --jobs 3`. Use `--folder PATH` for a supplied location. Assign one independent review directory per worker. Keep footage and .review out of Git. Only the coordinator merges records and exports.
+- Use the one-second sheets to navigate. Watch the entire live sequence from kickoff to whistle, including quiet possession, restarts and added time. Inspect original frames with FFmpeg at native cadence for close decisions. Six-fps website previews can skip contact. Check for cuts, duplicated sequences, pauses and missing play. Replays and highlights are alternate views of the same event.
+- Use ffprobe recording metadata, full SHA-256 and a unique lowercase slug. Verify scoreboard order, kits, attacking direction each half, kickoff, halftime and final score from footage. Distinguish video seconds from game clock. Never infer facts from filenames.
+- Build both starting XIs from visible evidence. Cross-check lineup, shirt number, nameplate, position and movement across frames. A selection cursor can switch before reception. Track same-name players by team and code. Use one unique case-sensitive alphanumeric character per player and roles from ratings.py. Order formation lines from keeper forward, left to right from that team's perspective.
+- Track active players. Record each substitution once on the outgoing player with `sub:X` for incoming X, zero contacts and matching end/start minutes. Verify changes at halftime too. Exclude unused bench players. Never fill a missing identity from a typical squad.
+
+## 2. Decide who touched the ball
+
+For every shot, possible assist, contested touch, turnover and save, reconstruct the sequence from the last confirmed possession through the next controlled touch, restart or whistle.
+
+1. Follow the ball for several frames before contact. Use pitch markings to compensate for camera pan and zoom. Estimate its direction, speed, height, spin and likely continuation.
+2. Step through the overlap. Check whether foot, head, torso or glove could reach the ball in three dimensions at that instant. Look for synchronized contact, separation, a new impulse, changed rotation or control. A shadow helps distinguish a high ball from one on the ground.
+3. Follow the exit path. Compare with the expected uninterrupted flight. Allow for gravity, curl, turf bounce, camera changes and game animation. A sharp change supports contact but does not identify the player by itself. A slight glance can preserve direction. Check speed and height too.
+4. Test the competing explanation. Could the same path occur without that player touching it? A nearby avatar, diving animation, cursor change, crowd reaction or two silhouettes overlapping is insufficient. Check another angle if available. Do not award an extra action without positive evidence.
+
+**Example only.** Yamal strikes toward goal. Messi dives nearby. The ball continues along the expected arc and speed into the keeper's gloves with no evidence of a second contact. Record Yamal's saved shot and the keeper's save. Give Messi no touch or header, and Yamal no pass, chance created or xA for that strike. Measure the shot from Yamal's strike point. If another play shows a confirmed deliberate header from a delivery, credit that header and evaluate the delivery separately. An accidental brush alone establishes neither a pass nor a deliberate shot.
+
+## 3. Log possession and distribution
+
+- **Touches** count discrete player-ball contacts, including control, dribble taps, releases, shots and defensive contacts. A first-time shot or pass is one contact. A trap then kick is two. Never count frames of sustained contact, strides without contact or the same touch twice across rows. Group uninterrupted touches only when timing and attribution remain clear.
+- **Box touches** are the subset where the ball is on or inside the opposing penalty-area boundary at contact. Use field coordinates, not the player's feet or where the ball lands. A flight through the area adds nothing.
+- **Pass** means an intentional delivery to a teammate or space for a teammate, including corners, free-kick deliveries, crosses, cutbacks, through balls, deliberate layoffs and keeper distribution. Use `pX` only after intended teammate X controls or deliberately plays it, including first-time actions. Use `miss` for a failed delivery, interception or ball out. A ricochet, shot rebound or aimless clearance is not a completed pass. A whistle before reception uses `release`. A throw-in uses `throw:X` for a verified recipient, without a duplicate pass.
+- **Modifiers** follow the pass. Use `third` when the ball goes from outside into the attacking third, not for circulation within it. Use `line` when the pass bypasses an identifiable defensive or midfield line of at least two opponents to a teammate beyond it. A forward pass alone is insufficient. For consistency use `long` for deliveries covering an estimated 25 m or more along the pitch, ground or aerial, including unsuccessful attempts. Estimate from field markings. This distance is a review convention. The scorer counts line breaks and third entries only on completions.
+- **Carry** (`carry`) means moving with control without necessarily engaging anyone. Running into space, cutting back unopposed, skill animations and outrunning a trailing player alone earn no take-on.
+- **Successful dribble** (`beat:X`) requires a specific opponent actively challenging or closing the route, a move past that opponent and retained usable control shown by the next touch or deliberate action. A defender who stays goal-side has not been beaten. Count distinct opponents only when each challenge is clear. One move against one defender is one duel even with several feints.
+- **Failed dribble** (`fail:X`) means X knocks the ball away during an attempted take-on. **Dispossessed without a take-on** (`lost:X`) means X strips a player controlling or shielding it. Choose one. At identical video time add X's `tackle:Y` against carrier Y. Never turn an unforced heavy touch, failed pass or ball rolling out into a tackle. Describe unsupported losses in notes.
+
+## 4. Classify attempts and creation
+
+A **shot** is a deliberate attempt to score, including a header, volley, toe poke, direct free kick, penalty or intentional rebound finish. Judge intent at release using body orientation, strike motion, target, available teammates and projected flight. A blocked effort can be a shot even if it travels centimetres. A cross caught by the keeper, a miscontrol or a ball simply passing near goal is insufficient. Inspect ambiguous cross-shots from before release. Count one outcome per attempt.
+
+| Tag | Decision |
+|---|---|
+| goal | Awarded goal confirmed by score and restart or final result. A keeper touch on the way in earns no save. |
+| saved | Keeper stops a goal-bound effort by catching, parrying or tipping it away, including onto the frame. Add a separate keeper save at contact. |
+| blocked | Outfield defender stops or materially diverts the attempt away. Add the verified defender's block. Do not add a keeper save for collecting a dead ball. |
+| wood | Effort hits post or bar and stays out without a decisive save. Frame then in is a goal. |
+| wide | Effort misses high or wide without a decisive intervention. |
+
+A loose rebound requires a new deliberate attempt for a second shot. A double parry of one effort is one save. Do not count disallowed goals, dead-ball follow-ups, replays or shootout kicks as live match attempts. Flag own goals and other outcomes the schema cannot represent faithfully.
+
+**Shot fields** use `outcome:depth:offset:body:pressure:placement:pace`. Measure at the final deliberate strike, never the save or landing point.
+
+- Depth is perpendicular distance to goal line in metres, positive. Offset is absolute lateral distance from goal centre in metres. Use goal width 7.32 m, six-yard line 5.5 m, penalty spot 11 m and box line 16.5 m as perspective references. Do not enter diagonal range as depth.
+- Body is `head`, `foot` or `pen`. Pressure is 1 for a credible immediate challenge restricting the strike at contact, otherwise 0. A distant defender or keeper merely standing in goal is insufficient.
+- Estimate placement from 0 for central to 1 for an extreme corner using projected goal-plane location. Pace is 1 for a clearly driven fast effort, 0 for ordinary or soft pace. Compare travel over video time with distance, accounting for slow motion. These are estimation conventions. Never infer quality from whether it scored. For off-target or blocked efforts placement and pace do not affect xGOT. Note uncertain inputs.
+
+**Let scoring.py calculate the metrics.**
+
+- xG uses depth, offset, body and pressure. Penalties receive 0.76. Non-penalty xG excludes them. xGOT adds placement and pace only for goals and saves. On target = goals + saved. Off target = wide + wood. Blocked attempts count in total shots and the accuracy denominator.
+- A **big chance** is a shot with unrounded model xG at least 0.30. Every such non-goal is a big chance missed, including saves and blocks. Check close central finishes, open goals and one-on-ones carefully, but never adjust inputs to reach a threshold. An opportunity without a shot does not generate shot xG or a big chance missed here.
+- A **chance created** comes from a verified completed pass to the eventual non-penalty shooter. The scorer links the recipient's shot within four video seconds of the pass, including exactly four, while only that recipient acts and no substitution intervenes. The passer earns the shot's xG as xA and an assist if it scores. An assisted goal also counts as a chance created. No extra tags.
+- Check every generated creator against the film. A pre-assist, dummy, nearby run, shot parried to a teammate or penalty won earns no automatic creation credit. A self-created shot needs no passer. Preserve true timestamps and intervening actions. Flag any mismatch between the automatic rule and the observed play.
+
+## 5. Defending, duels and restarts
+
+- `int` cuts out an intended opposition pass. `rec` secures a genuinely loose ball without directly tackling or cutting a pass. `clear` deliberately removes immediate danger without a clear passing target. `block` stops a shot. Choose the action supported by the ball's origin. Do not stack recovery on every interception, tackle or save. A subsequent distinct pass or clearance can be logged.
+- `tackle:X` knocks the ball away from carrier X, even if a teammate collects it. A missed lunge, mere pressure or interception is insufficient. Verify the matching loss. Defensive contributions sum tackles, blocks, clearances and interceptions.
+- `win:X` is a ground contest won against X for a disputed ball when no more specific duel tag accounts for it. `air:X` is a contested aerial ball won against X by clearly winning the challenge. An uncontested header is no duel. Record only the winner's duel tag. A contested headed shot can also earn an aerial win.
+- `foulby:X` goes on the fouled player when X commits a confirmed foul. Check whistle, advantage indication and restart direction. `beat`, `tackle` and `foulby` already award ground wins. Never duplicate with `win`. Record `off` on the penalized attacker only after confirmed offside. Position alone is insufficient.
+- `save` belongs only to the keeper stopping a qualifying shot. Distinguish crosses claimed, sweeper actions, routine back-passes and loose-ball pickups. Track subsequent distribution separately. Verify corners, goal kicks, throw-ins, free kicks and penalties against restart location and possession. Use notes for cards, injuries or unsupported details. Do not invent tags.
+
+## 6. Record, audit and publish locally
+
+Prepare match.json, roster.csv and events.txt in each review directory using matches/game-1 for structure. Follow AGENTS.md for optional assets. Each chronological event row uses:
+
+```text
+video_seconds MM:SS playerCode contacts.boxContacts tags Optional note
+```
+
+Use the visible clock including added time such as `90:00+2`. The dot separates integer counts, so `4.2` means four contacts including two in the box. Use actual action times. Keep a pass at release and a save at keeper contact. Start notes with uppercase or a standalone `~` followed by the uncertainty. A flagged row still scores. If evidence is insufficient for a stat, omit the disputed tag. Use `review` with zero contacts only for an identified actor with no countable action. If identity itself is unknown, keep a timestamped review note outside scored rows. Never fabricate a player or contact to pass validation.
+
+Before merging, independently retrace every shot backwards from outcome to strike to potential creator. Check all contested touches, duels, substitutions and goals against footage. Verify halftime and full-time totals, active players, minutes, direction changes, box counts and duplicate events. Hold incomplete matches for review if required facts are missing.
+
+Move completed records to matches/<unique-lowercase-slug>. Run `node export.mjs` once after all workers finish. Resolve errors from footage and rerun if necessary. Inspect Matches.html and exported records. Check both teams' scores, rosters, ratings, event totals, shot outcomes, opposing saves, assists, xA, big chances missed, pass and dribble ratios and balanced duels. Investigate rating outliers through their events. Never tune events to a desired rating.
+
+Report games processed, duplicates skipped, scores, website update status and unresolved decisions with video timestamps, competing interpretations and affected stats. Distinguish estimated inputs from confirmed observations.
+
+
+## 7. Website and export checklist
+
+Verify match title, video filename, recorded timestamp, sha256, minutes, score, half and both sides against source evidence. Check these CSV columns after export. Use the source records for corrections. Never hand-fill calculated columns.
+
+**players.csv (52 fields)**
+
+- id, team, player, role, start, end
+- Minutes played, Goals, Assists, Expected goals (xG), Expected goals on target (xGOT), Expected assists (xA)
+- xG + xA, Completed passes, Pass attempts, Accurate passes %, Chances created, Shots on target
+- Shots off target, Shots, Shot accuracy %, Big chances missed, Touches, Touches in opposition box
+- Dribbles won, Dribble attempts, Successful dribbles %, Passes into final third, Line-breaking passes, Long balls completed
+- Long balls attempted, Accurate long balls %, Dispossessed, Offsides, Non-penalty xG, Defensive contributions
+- Tackles, Blocks, Clearances, Interceptions, Recoveries, Dribbled past
+- Saves, Ground wins, Ground duels, Ground duels won %, Aerial wins, Aerial duels
+- Aerial duels won %, Was fouled, Fouls committed, Rating
+
+**events.csv (24 fields)**
+
+- frame, video, clock, id, team, player
+- action, related, touches, box, review, note
+- outcome, creator, xG, xGOT, depth_m, offset_m
+- distance_m, angle_deg, body, pressure, placement, pace
+
+Check that beat credits the opponent with Dribbled past, and that foulby charges the offender. Verify percentages against attempts or resolved duels. Zero attempts give a blank rate. Check xG + xA before rounding. Event frame and video derive from six-fps indexing, distance and angle from shot coordinates, and related IDs from tags. Check blank conditional fields on non-shots. Verify website touch share from contact totals, attacking momentum against timed final-third entries, box touches and xG, and team ratings against rated starters.

@@ -1,5 +1,7 @@
 # FC Tracker batch workflow
 
+For every new match analysis, read and follow [ANALYSIS_PROMPT.md](ANALYSIS_PROMPT.md) for event definitions, evidence checks and final verification.
+
 When asked to analyze new games, run `python3 tracker.py --prepare --jobs 3` from this checkout. The default recording folder is ~/Downloads/FC recordings. Pass --folder for another location. Each unique new video gets a SHA-256 directory under .review with 12-second sheets, three columns at one frame per second. Review new recordings in parallel when requested, assigning each worker a separate directory. Never commit raw videos or .review.
 
 Use the sheets to locate plays. Inspect the original at higher frequency with FFmpeg for player identification, contacts, clock, substitutions, shots, lineups and final score. Flag ambiguity. Never infer a score or roster from a filename. For each reviewed game prepare match.json, roster.csv and events.txt in its review directory, following matches/game-1. Use actual recording time from ffprobe, full digest as sha256, team names in scoreboard order, and formation lines from goalkeeper forward, left to right from that team's perspective. Only include observed players. Use a unique single alphanumeric character per player. Roles are in ratings.py. Omit unavailable optional fields including portraits, frames, goalCards, stills, notes and goalMinutes. Set frames true only with a matching frames.js containing window.loadFrames("slug", map) of base64 JPEGs by six-fps frame index. Keep score and half in home, away order.
@@ -7,3 +9,11 @@ Use the sheets to locate plays. Inspect the original at higher frequency with FF
 Each event row starts with video seconds, clock MM:SS (optional +2), player code, contacts.boxContacts, then space-separated tags. Start a note with uppercase or ~ for review. Use pX for a pass to X, miss for incomplete, line/third/long modifiers, throw:X, release, carry, int, rec, block, clear, off, save, air:X, win:X, beat:X, foulby:X, sub:X. Pair lost:X or fail:X with tackle:Y at the same time. Shots use outcome:depth:offset:body:pressure:placement:pace with metres, goal/saved/blocked/wood/wide, head/foot/pen, binary pressure and pace, placement 0–1. Record saves separately. Keep chronological order. Review against the original score and highlights.
 
 Move each completed record into matches/<lowercase-slug> with its own unique slug. Run node export.mjs once after merging all workers. Resolve validation errors using the footage. Verify each score, roster, player ratings and event totals. Commit reviewed records, exports and Matches.html together when requested.
+
+## Consistent saves and rebuilds
+
+Use matches/game-1 as the file and feature reference for every game, including fast reviews. Keep one matches/<slug>/ folder per recording digest. Rebuild from its existing match.json, roster.csv and events.txt without reanalyzing or renaming it unless requested. Always support both the Node website and offline archive from these same records and shared templates.
+
+For new games or changed event times, record verified six-fps still indices in match.json (Home XI, Away XI, substitutions and full time where visible), goalCards in scoring order and goalMinutes. Run `python3 build_evidence.py matches/<slug> "<recording>"` before export. Inspect home.jpg and away.jpg and set portraits from their actual face centers in pixels. Never copy another game's evidence. Preserve existing evidence on ordinary rebuilds.
+
+Run `node export.mjs` after merging. Compare the saved file set against Game 1. Check match.json, roster.csv, events.txt, players.csv, events.csv, report.html, frames.js, home.jpg and away.jpg, the Matches.html entry, and every event preview and still reference. Fix missing outputs before reporting completion. If footage lacks a feature, omit unsupported fields and explicitly report the exception. Never silently switch formats or skip available evidence to save time.
