@@ -14,7 +14,7 @@
 .team-key { width: 9px; height: 9px; border-radius: 50%; background: #23765f; }
 .away .team-key { background: #90602e; }
 .pitch {
-  position: relative; height: clamp(420px, 47vw, 546px); isolation: isolate;
+  position: relative; height: clamp(480px, 50vw, 570px); --face: clamp(42px, 4.6vw, 52px); isolation: isolate;
   border-radius: 12px; overflow: hidden; color: #f3fcfa;
   background: repeating-linear-gradient(90deg, #133a38 0 10%, #163e3b 10% 20%);
 }
@@ -31,19 +31,20 @@
 .pitch-player {
   position: absolute; top: var(--y); left: var(--x); transform: translate(-50%, -50%);
   display: grid; justify-items: center; align-content: center; gap: 4px; width: clamp(62px, 9vw, 104px);
-  min-height: 62px; padding: 2px 0; background: transparent; border: 0; border-radius: 8px; color: inherit;
+  height: var(--face); padding: 0; background: transparent; border: 0; border-radius: 8px; color: inherit;
 }
 .pitch-player:hover { background: #071f20a0; z-index: 1; }
 .pitch-player:focus-visible { outline: 2px solid #fff; outline-offset: 1px; z-index: 1; }
 .position-token {
-  display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px;
-  border: 1px solid #87d1b5; border-radius: 10px; background: #1f574a; color: #e6fff3;
+  display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px;
+  border: 1px solid #87d1b5; border-radius: 50%; background: #1f574a; color: #e6fff3;
   font-size: 10px; font-weight: 800; letter-spacing: .3px;
 }
 .away .position-token { background: #594326; border-color: #d9aa68; color: #fff2d8; }
-.pitch-player-name { max-width: 100%; font-size: 12px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 1px 4px #061b19; }
+.pitch-player .position-token { width: var(--face); height: var(--face); }
+.pitch-player-name { position: absolute; top: calc(100% + 4px); left: 0; width: 100%; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 1px 4px #061b19; }
 .pitch-token { position: relative; display: inline-flex; }
-.pitch-mark { position: absolute; top: -4px; right: calc(100% - 5px); color: #082620; background: #a7f1c6; border-radius: 5px; font-size: 9px; font-weight: 800; padding: 2px 4px; line-height: 13px; white-space: nowrap; }
+.pitch-mark { position: absolute; top: -4px; right: calc(100% - 10px); color: #082620; background: #a7f1c6; border-radius: 5px; font-size: 9px; font-weight: 800; padding: 2px 4px; line-height: 13px; white-space: nowrap; }
 .rating-badge {
   display: inline-grid; place-items: center; min-width: 32px; min-height: 22px; padding: 1px 5px;
   border-radius: 6px; background: #def0ee; color: #183a38; font-size: 12px; font-weight: 800;
@@ -52,7 +53,7 @@
 .rating-high { background: #a8efc2; color: #102f21; }
 .rating-low { background: #ffdaac; color: #533614; }
 .rating-unavailable { background: #e1e7e7; color: #536563; }
-.pitch-token .rating-badge { position: absolute; left: calc(100% - 6px); top: -5px; min-height: 17px; min-width: 25px; padding: 1px 3px; font-size: 10px; }
+.pitch-token .rating-badge { position: absolute; left: calc(100% - 10px); top: -4px; min-height: 17px; min-width: 25px; padding: 1px 3px; font-size: 10px; }
 .sub-player .rating-badge { margin-left: auto; }
 .drawer-rating { flex: none; margin-left: auto; display: grid; justify-items: end; gap: 4px; }
 .drawer-rating .rating-badge { min-width: 46px; min-height: 30px; font-size: 17px; }
@@ -84,7 +85,7 @@ html:has(#player-drawer[open]) { overflow: hidden; }
 .drawer-controls button { color: white; background: transparent; border-color: #54716d; padding: 6px 10px; }
 .drawer-controls button:hover { background: #345451; }
 .drawer-profile { display: flex; align-items: center; gap: 13px; margin-top: 16px; }
-.drawer-profile .position-token { width: 52px; height: 52px; font-size: 14px; }
+.drawer-profile .position-token { width: 64px; height: 64px; font-size: 14px; }
 .drawer-profile h2 { margin: 0; font-size: 26px; line-height: 1.1; }
 .drawer-profile p { margin: 4px 0 0; color: #c3d6d3; font-size: 13px; }
 .drawer-stats { padding: 14px 18px; overflow-y: auto; overscroll-behavior: contain; }
@@ -102,10 +103,12 @@ html:has(#player-drawer[open]) { overflow: hidden; }
   .lineup-teams { margin-top: 4px; }
   .lineup-team { font-size: 14px; gap: 5px; }
   .lineup-team small { font-size: 10px; }
-  .pitch { height: 660px; background: repeating-linear-gradient(0deg, #133a38 0 10%, #163e3b 10% 20%); }
-  .pitch-player { left: calc(100% - var(--y)); top: var(--x); width: 78px; min-height: 49px; }
+  .pitch { height: 800px; --face: clamp(38px, 11vw, 46px); background: repeating-linear-gradient(0deg, #133a38 0 10%, #163e3b 10% 20%); }
+  .pitch-player { left: calc(100% - var(--y)); top: var(--x); width: min(24%, 92px); }
   .pitch-player-name { font-size: 11px; }
-  .pitch-player .position-token { width: 29px; height: 29px; }
+  .pitch-token .rating-badge { left: calc(100% - 13px); }
+  .pitch-mark { right: calc(100% - 13px); }
+  .substitutes { grid-template-columns: 1fr; }
   .pitch-lines { inset: 2.8% 5%; }
   .pitch-lines::before { top: 50%; bottom: auto; left: 0; right: 0; border-width: 1px 0 0; }
   .pitch-lines::after { width: 27%; }
@@ -118,7 +121,7 @@ html:has(#player-drawer[open]) { overflow: hidden; }
   #player-drawer { border-radius: 0; }
 }
 .position-token.profile { position:relative; border-radius:50%; overflow:hidden }
-.profile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#193934 }
+.position-token.profile img { margin:0; border-radius:0; display:block; object-position:center; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#193934 }
 </style>
 <header><div class="wrap"><div class="flex space"><a href="../../Matches.html" style="color:#affac4">← Matches</a><small id="info"></small></div><div class="score" id="result"></div><p id="scorers"></p><div class="strip" id="strip"></div></div></header>
 <main><nav id="nav" aria-label="Match sections"></nav><div id="content"></div><div class="foot" id="foot"></div></main>
