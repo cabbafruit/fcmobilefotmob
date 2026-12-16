@@ -6,6 +6,22 @@ from collections import Counter
 from ratings import ROLES, rate
 
 
+# Pin historical exports to their original schema, even after folder renames.
+LEGACY_RECORDINGS = {
+    "d78aabec66946b9ac206ac438947b92222b55a74f2046a7461e94715770b3632",
+    "6c88032a01060df86f44d13b31003367715f8b1abc26685c11e86def3480d74e",
+}
+KEEPER_TAGS = {
+    'dive': 'Diving save', 'sweep': 'Acted as sweeper', 'punch': 'Punches',
+    'gkthrow': 'Throws', 'claim': 'High claim',
+}
+KEEPER_FLOATS = ['xGOT faced', 'Goals prevented']
+KEEPER_EXTRA = ['Goals conceded', *KEEPER_FLOATS, 'Diving save', 'Saves inside box',
+                'Acted as sweeper', 'Punches', 'Throws', 'High claim']
+KEEPER_PANEL = ['Minutes played', 'Saves', *KEEPER_EXTRA[:3], 'Accurate passes',
+                'Accurate long balls', *KEEPER_EXTRA[3:], 'Recoveries', 'Clearances', 'Touches']
+
+
 def validate_roster(players, meta, source):
     if len(players) != len(list(csv.DictReader(source.splitlines()))):
         raise ValueError("Duplicate player code")
@@ -90,6 +106,12 @@ def score(root, meta, output):
     paired = {'air': 'aerial win vs', 'win': 'ground win vs', 'beat': 'dribbled past', 'fail': 'failed dribble vs', 'lost': 'dispossessed by', 'tackle': 'tackled', 'foulby': 'fouled by', 'throw': 'throw-in to', 'sub': 'replaced by'}
     st = {i: Counter({'Minutes played': int(r['end']) - int(r['start'])}) for i, r in players.items()}
     events = []
+    modern = meta['sha256'] not in LEGACY_RECORDINGS
+    keepers = {i for i, r in players.items() if ROLES[r['role']] in ('Goalkeeper', 'Sweeper keeper')}
+    active = {side['name']: side['lines'][0][0] for side in meta['sides']}
+    if modern and set(active.values()) != {i for i in keepers if int(players[i]['start']) == 0}:
+        raise ValueError('Check starting goalkeeper roles')
+    awaiting_save = None
 
     def duel(w, l, kind='Ground'):
         if not team(w) != team(l):
@@ -123,8 +145,22 @@ def score(root, meta, output):
         passed = None
         if pending and (pending[1] != i or ts - pending[2] > 4 or 'sub' in row):
             pending = None
+        keeper_actions = set()
         for j, tag in enumerate(tokens):
             key, *args = tag.split(':')
+            if key in (*KEEPER_TAGS, 'save'):
+                if active[team(i)] != i or key in keeper_actions or args or not tc:
+                    raise ValueError('Invalid keeper action: ' + row)
+                keeper_actions.add(key)
+                if key == 'save':
+                    if not awaiting_save or awaiting_save[0] != i:
+                        raise ValueError('Unmatched save: ' + row)
+                    s['Saves inside box'] += awaiting_save[1]
+                    awaiting_save = None
+                else:
+                    s[KEEPER_TAGS[key]] += 1
+                    desc.append(KEEPER_TAGS[key].lower())
+                    continue
             if key in simple:
                 s[simple[key]] += 1
                 desc.append({'int': 'interception', 'rec': 'recovery', 'save': 'save', 'clear': 'clearance', 'off': 'offside', 'block': 'shot block'}[key])
@@ -167,6 +203,14 @@ def score(root, meta, output):
                     raise ValueError('Check shot inputs: ' + row)
                 target = key in ('goal', 'saved')
                 g, ot, d, a = model(float(x), float(y), body, int(pr), float(pl), int(pace), target)
+                if awaiting_save:
+                    raise ValueError('Missing save before ' + row)
+                if target:
+                    keeper = active[next(tm for tm in teams if tm != team(i))]
+                    st[keeper]['xGOT faced'] += ot
+                    st[keeper]['Goals conceded'] += key == 'goal'
+                    if key == 'saved':
+                        awaiting_save = (keeper, float(x) <= 16.5 and float(y) <= 20.16)
                 s['Shots'] += 1
                 s['Shots on target'] += target
                 s['Shots off target'] += key in ('wide', 'wood')
@@ -192,6 +236,18 @@ def score(root, meta, output):
                     raise ValueError('unknown token ' + key)
                 e['note'] = ' '.join(tokens[j + (key == '~'):])
                 break
+        if modern:
+            if 'dive' in keeper_actions and 'save' not in keeper_actions:
+                raise ValueError('Diving save requires save: ' + row)
+            if 'gkthrow' in keeper_actions and not (attempt or 'release' in tokens):
+                raise ValueError('Keeper throw needs pass outcome: ' + row)
+            if {'claim', 'punch'} <= keeper_actions:
+                raise ValueError('Separate claims and punches: ' + row)
+            if desc and desc[0].startswith('replaced by '):
+                if (i in keepers) != (related[0] in keepers) or awaiting_save:
+                    raise ValueError('Check goalkeeper change: ' + row)
+                if i in keepers:
+                    active[team(i)] = related[0]
         if attempt:
             s['Pass attempts'] += 1
             s['Completed passes'] += complete
@@ -228,6 +284,10 @@ def score(root, meta, output):
         if not sum((t[kind + ' duels'] - 2 * t[kind + ' wins'] for t in totals.values())) == 0:
             raise ValueError("Check sum((t[kind + ' duels'] - 2 * t[kind + ' wins'] for t in totals.values())) == 0")
 
+    if awaiting_save:
+        raise ValueError('Missing keeper save')
+    for i in keepers:
+        st[i]['Goals prevented'] = st[i]['xGOT faced'] - st[i]['Goals conceded']
     def flat(i, s):
         row = players[i].copy()
         for k, v in summary(s).items():
@@ -238,9 +298,26 @@ def score(root, meta, output):
             else:
                 row[k] = round(v, 3) if k in floatkeys else v
         row['Rating'] = ratings[i]['score'] if ratings[i] else ''
+        if modern:
+            for k in KEEPER_EXTRA:
+                row[k] = round(s[k], 5) if i in keepers else ''
         return row
     validate_score(players, events, meta, totals)
-    ratings = {i: rate(players[i], summary(s), events) for i, s in st.items()}
+    ratings = {}
+    for i, s in st.items():
+        values = summary(s)
+        keeper_stats = None
+        if modern and i in keepers:
+            keeper_stats = {**values, **{k: s[k] for k in KEEPER_EXTRA}}
+        ratings[i] = rate(players[i], values, events, keeper_stats=keeper_stats)
     output('players.csv', [flat(i, s) for i, s in st.items()])
     output('events.csv', events)
-    return dict(meta=meta, ratings=ratings, players=players, stats={i: summary(s) for i, s in st.items()}, teams={tm: summary(t) for tm, t in totals.items()}, groups=groups, events=events, floats=floatkeys)
+    stats = {i: summary(s) for i, s in st.items()}
+    extra = {}
+    for i in keepers:
+        stats[i].update({k: st[i][k] for k in KEEPER_EXTRA})
+        if not modern:
+            stats[i].update(dict.fromkeys(KEEPER_TAGS.values()))
+    extra['keeperPanel'] = KEEPER_PANEL
+    floatkeys.extend(KEEPER_FLOATS)
+    return dict(meta=meta, ratings=ratings, players=players, stats=stats, **extra, teams={tm: summary(t) for tm, t in totals.items()}, groups=groups, events=events, floats=floatkeys)

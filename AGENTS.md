@@ -1,5 +1,14 @@
 # FC Tracker batch workflow
 
+## Assess the impact of every change
+
+Before editing, trace the requested behavior through the relevant code, data and instructions. Make routine decisions independently and complete all affected work in the same task. Respect explicit scope limits. Ask only when a consequential choice cannot be resolved from the project or needs authorization.
+
+- Check event definitions and evidence, validation, stored fields, derived metrics, ratings and team totals, live and offline UI, exports, rebuilds, tests and documentation. Update affected parts together.
+- For each new or changed stat, decide whether and how it affects ratings, related stats, denominators and historical comparisons. Check for double counting and distinguish missing data from zero. Explain significant decisions, including why a metric stays display-only when relevant.
+- Preserve reviewed records and historical results by default. Make version and migration choices explicit so rebuilding the same inputs reproduces the intended result.
+- Verify the changed behavior and relevant unaffected cases with focused tests. Prefer synthetic fixtures for logic changes. Check both delivery modes when applicable. Report material assumptions, remaining limitations and anything unverified.
+
 For every new match analysis, read and follow [ANALYSIS_PROMPT.md](ANALYSIS_PROMPT.md) for event definitions, evidence checks and final verification.
 
 When asked to analyze new games, run `python3 tracker.py --prepare --jobs 3` from this checkout. The default recording folder is ~/Downloads/FC recordings. Pass --folder for another location. Each unique new video gets a SHA-256 directory under .review with 12-second sheets, three columns at one frame per second. Review new recordings in parallel when requested, assigning each worker a separate directory. Never commit raw videos or .review.
@@ -17,3 +26,5 @@ Use matches/game-1 as the file and feature reference for every game, including f
 For new games or changed event times, record verified six-fps still indices in match.json (Home XI, Away XI, substitutions and full time where visible), goalCards in scoring order and goalMinutes. Run `python3 build_evidence.py matches/<slug> "<recording>"` before export. Inspect home.jpg and away.jpg and set portraits from their actual face centers in pixels. Never copy another game's evidence. Preserve existing evidence on ordinary rebuilds.
 
 Run `node export.mjs` after merging. Compare the saved file set against Game 1. Check match.json, roster.csv, events.txt, players.csv, events.csv, report.html, frames.js, home.jpg and away.jpg, the Matches.html entry, and every event preview and still reference. Fix missing outputs before reporting completion. If footage lacks a feature, omit unsupported fields and explicitly report the exception. Never silently switch formats or skip available evidence to save time.
+
+For all new games follow sections 8 and 9 of ANALYSIS_PROMPT.md for goalkeeper events, the 16-stat keeper panel and nine extra CSV columns. Preserve the original Games 1 and 2 ratings and CSV schemas on rebuild. Show the keeper panel on all reports with dashes for untracked actions. Use synthetic keeper events for regression tests.

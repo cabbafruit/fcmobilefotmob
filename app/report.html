@@ -157,7 +157,7 @@ const el=id=>document.getElementById(id),P=D.players,S=D.stats,E=D.events,K=Obje
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const dot=t=>'<i class="dot '+(t===teams[1]?'blue':'')+'"></i>'
 const time=t=>String(Math.floor(Math.round(10*t)/600)).padStart(2,'0')+':'+((Math.round(t*10)%600)/10).toFixed(1).padStart(4,'0')
-function fmt(k,v){return Array.isArray(v)?v[1]?v.join('/')+' ('+Math.round(100*v[0]/v[1])+'%)':'—':D.floats.includes(k)?v.toFixed(2):v}
+function fmt(k,v){if(v===null)return "—";return Array.isArray(v)?v[1]?v.join('/')+' ('+Math.round(100*v[0]/v[1])+'%)':'—':D.floats.includes(k)?v.toFixed(2):v}
 const opt=(v,n,c)=>'<option value="'+v+'" '+(v===c?'selected':'')+'>'+esc(n)+'</option>'
 const playerOpts=i=>teams.map(t=>'<optgroup label="'+t+'">'+Object.keys(P).filter(j=>P[j].team===t).map(j=>opt(j,P[j].player+' · '+P[j].role,i)).join('')+'</optgroup>').join('')
 const totals=(k,fn)=>teams.map(t=>fn(D.teams[t][k])).join(' &nbsp;–&nbsp; ')
@@ -269,14 +269,18 @@ function openPlayer(id) {
   }
   if (!D.ratings[id]) highlights.push('Insufficient observed play')
   const highlight = highlights.length ? '<section class="player-highlight"><h3>Highlights</h3><p>'+highlights.join(' · ')+'</p></section>' : ''
-  const sections = Object.entries(D.groups).map(([title, keys]) => {
+  const sectionsByRole = D.keeperPanel && Object.hasOwn(stats, 'Goals conceded')
+    ? {'Top stats': D.keeperPanel} : D.groups
+  const sections = Object.entries(sectionsByRole).map(([title, keys]) => {
     const rows = keys.map(key => '<div class="metric"><dt>'+esc(key)+'</dt><dd>'+fmt(key,stats[key])+'</dd></div>').join('')
     return '<section><h3>'+(title === 'Overview' ? 'Top stats' : title)+'</h3><dl>'+rows+'</dl></section>'
   }).join('')
   const body = el('player-stats')
   const rating=D.ratings[id]
   const breakdown=rating?'<section><details><summary>'+rating.role+' · Rating breakdown</summary>Starting score 6.0'+Object.entries(rating.parts).map(([k,v])=>'<div class="metric">'+k+'<b>'+(v>=0?'+':'')+v.toFixed(2)+'</b></div>').join('')+'</details></section>':''
-  body.innerHTML = highlight+breakdown+sections+'<p class="muted">Touch and challenge counts are estimates. See Methods for how each stat is counted.</p>'
+  const missing = D.keeperPanel?.some(key => stats[key] === null)
+    ? '<p class="muted">— indicates an untracked action or no attempts.</p>' : ''
+  body.innerHTML = highlight+breakdown+sections+missing+'<p class="muted">Touch and challenge counts are estimates. See Methods for how each stat is counted.</p>'
   if (!drawer.open) drawer.showModal()
   body.scrollTop = 0
 }

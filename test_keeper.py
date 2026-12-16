@@ -1,0 +1,74 @@
+import csv
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from scoring import score, KEEPER_PANEL
+
+ROOT = Path(__file__).parent / 'matches'
+
+
+class KeeperTest(unittest.TestCase):
+    def test_legacy(self):
+        for path in (ROOT / 'game-1', ROOT / 'game-2'):
+            def compare(name, rows):
+                with (path / name).open(encoding='utf-8-sig') as f:
+                    self.assertEqual(list(csv.DictReader(f)), [
+                        {k: str(v) for k, v in row.items()} for row in rows])
+            result = score(path, json.loads((path / 'match.json').read_text()), compare)
+            self.assertEqual(result['keeperPanel'], KEEPER_PANEL)
+            self.assertIsNone(result['stats']['C']['Throws'])
+            self.assertEqual(result['stats']['C']['Goals conceded'], result['meta']['score'][1])
+
+    def test_keeper(self):
+        source = ROOT / 'game-2'
+        meta = json.loads((source / 'match.json').read_text())
+        meta.update(sha256='0'*64, score=[0, 1], half=[0, 0])
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            roster = (source / 'roster.csv').read_text().replace('GK,0,90','GK,0,45',1)
+            (path / 'roster.csv').write_text(roster + 'Z,spursjf,Test,SK,45,90\n')
+            rows = """1 01:00 m 1.1 saved:16.5:20.16:foot:0:0.5:1
+2 01:10 C 1.0 save dive
+3 01:20 C 1.0 gkthrow pP long
+4 02:00 C 1.0 punch
+5 03:00 C 1.0 claim
+6 04:00 C 1.0 sweep clear
+7 45:00 C 0.0 sub:Z
+8 45:00 G 0.0 sub:J
+9 45:00 m 1.1 goal:10:1:foot:0:0.8:1
+10 50:00 m 1.0 saved:17:0:foot:0:0.2:0
+11 50:10 Z 1.0 save
+"""
+            out = {}
+            def run(text):
+                (path / 'events.txt').write_text(text)
+                return score(path, meta, out.__setitem__)
+            data = run(rows)
+            self.assertEqual(len(KEEPER_PANEL), 16)
+            first, second = data['stats']['C'], data['stats']['Z']
+            for key in ['Diving save','Saves inside box','Throws','Punches','High claim','Acted as sweeper']:
+                self.assertEqual(first[key], 1)
+            self.assertEqual(first['Accurate long balls'], [1, 1])
+            self.assertEqual(first['Goals conceded'], 0)
+            self.assertEqual(second['Goals conceded'], 1)
+            self.assertEqual(second['Saves inside box'], 0)
+            self.assertAlmostEqual(second['Goals prevented'], second['xGOT faced'] - 1)
+            self.assertAlmostEqual(first['xGOT faced'] + second['xGOT faced'],
+                                   data['teams']['Xero']['Expected goals on target (xGOT)'], places=4)
+            self.assertNotIn('Goals conceded', data['stats']['m'])
+            self.assertEqual(len(out['players.csv'][0]), 61)
+            parts = data['ratings']['C']['parts']
+            self.assertEqual(parts['Save difficulty'], .06)
+            self.assertEqual(parts['High claims and punches'], .12)
+            self.assertEqual(parts['Sweeping'], .09)
+            self.assertEqual(parts['Passing'], .0315)
+            self.assertLess(data['ratings']['Z']['parts']['Goals prevented'], 0)
+            plain = run(rows.replace('save dive', 'save').replace('sweep clear', 'clear'))
+            self.assertGreater(data['ratings']['C']['score'], plain['ratings']['C']['score'])
+            self.assertEqual(data['ratings']['m'], plain['ratings']['m'])
+            self.assertEqual(data, run(rows))
+            for invalid in ['P 1.0 punch', 'C 1.0 dive', 'C 1.0 gkthrow', 'C 1.0 save']:
+                with self.assertRaises(ValueError):
+                    run(rows.replace('C 1.0 punch', invalid))

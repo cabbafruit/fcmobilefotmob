@@ -87,7 +87,7 @@ Report games processed, duplicates skipped, scores, website update status and un
 
 Verify match title, video filename, recorded timestamp, sha256, minutes, score, half and both sides against source evidence. Check these CSV columns after export. Use the source records for corrections. Never hand-fill calculated columns.
 
-**players.csv (52 fields)**
+**players.csv (52 shared fields, 61 total for new matches)**
 
 - id, team, player, role, start, end
 - Minutes played, Goals, Assists, Expected goals (xG), Expected goals on target (xGOT), Expected assists (xA)
@@ -99,6 +99,8 @@ Verify match title, video filename, recorded timestamp, sha256, minutes, score, 
 - Saves, Ground wins, Ground duels, Ground duels won %, Aerial wins, Aerial duels
 - Aerial duels won %, Was fouled, Fouls committed, Rating
 
+For new matches append Goals conceded, xGOT faced, Goals prevented, Diving save, Saves inside box, Acted as sweeper, Punches, Throws and High claim after Rating. Leave these nine fields blank for outfield players. Games 1 and 2 retain 52 fields.
+
 **events.csv (24 fields)**
 
 - frame, video, clock, id, team, player
@@ -107,3 +109,47 @@ Verify match title, video filename, recorded timestamp, sha256, minutes, score, 
 - distance_m, angle_deg, body, pressure, placement, pace
 
 Check that beat credits the opponent with Dribbled past, and that foulby charges the offender. Verify percentages against attempts or resolved duels. Zero attempts give a blank rate. Check xG + xA before rounding. Event frame and video derive from six-fps indexing, distance and angle from shot coordinates, and related IDs from tags. Check blank conditional fields on non-shots. Verify website touch share from contact totals, attacking momentum against timed final-third entries, box touches and xG, and team ratings against rated starters.
+
+## 8. Goalkeepers in new matches
+
+For every new recording, including fast reviews, use GK/G or SK/SWK for each goalkeeper. Keep Games 1 and 2 on their original CSV schema. Show the same keeper panel using saved events, with dashes for the five untracked action types. Use the same reviewed events for the live and offline reports. Do not copy sample numbers. Use the versioned keeper formula below.
+
+Show only these 16 metrics in the keeper's Top stats panel, in this order.
+
+1. Minutes played
+2. Saves
+3. Goals conceded
+4. xGOT faced
+5. Goals prevented
+6. Accurate passes
+7. Accurate long balls
+8. Diving save
+9. Saves inside box
+10. Acted as sweeper
+11. Punches
+12. Throws
+13. High claim
+14. Recoveries
+15. Clearances
+16. Touches
+
+Track the keeper on the pitch in event order, including same-minute substitutions. Log each opponent goal and saved attempt once on the shooter. Log a separate save on the active keeper for each saved shot before another attempt or substitution. The scorer sums unrounded opposing on-target xGOT while active and subtracts goals conceded for goals prevented. Negative values are valid. Saves inside box use the strike location (depth ≤ 16.5 m and absolute offset ≤ 20.16 m), regardless of keeper position. Show both expected metrics to two decimals and passing as completions/attempts (rounded percent), with a dash for zero attempts.
+
+Use these tags on the keeper's existing contact row. Count each action once. Modifiers add no contacts. Place tags before notes.
+
+- `save dive` for a confirmed diving stop. A dive without a save earns neither tag.
+- `sweep` for coming outside the area to cut out danger. Add `int`, `rec` or `clear` only when independently supported. Routine distribution is excluded.
+- `punch` for deliberately knocking an aerial ball away with a fist. Exclude ordinary parries.
+- `gkthrow pX`, `gkthrow miss` or `gkthrow release` for hand distribution, including rolls. Apply `long` at 25 m. Keep `throw:X` exclusively for touchline throw-ins.
+- `claim` for securely catching a high cross or aerial delivery. Exclude routine collections and caught shots. Never combine with punch for the same contact.
+
+Flag ambiguous actions and omit disputed tags. Reconcile keeper totals with opposing on-target shots, goals and xGOT before rounding. Verify every save and keeper change. Confirm both reports use the keeper panel and outfield players retain their usual sections.
+
+## 9. Keeper ratings v1
+
+Use ratings.py for new GK/G and SK/SWK ratings. Preserve Games 1 and 2 on the original formula and leave outfield scoring unchanged. Always start at 6 and clamp to 1–10. These weights are project estimates.
+
+- Replace the original Keeping component with 0.85 × unrounded goals prevented, 0.08 per save (cap 0.60), and 0.15 for a clean sheet with at least 60 minutes and one save. A conceded goal counts as observed play even without a keeper touch.
+- Add 0.035 per diving save and 0.025 per save from inside the box (combined cap 0.25). Add 0.08 per high claim and 0.04 per punch (combined cap 0.35). Add 0.09 per sweep for GK or 0.12 for SK (cap 0.40).
+- Replace passing with +0.012/−0.075 per completed/failed short pass and +0.045/−0.025 per completed/failed long ball. Clamp to −0.65 through +0.55 before the role passing multiplier. Throws count through their pass outcomes. Touch volume alone adds nothing.
+- Retain existing other components including recoveries and clearances. Verify the breakdown against synthetic events with python3 -m unittest test_keeper.
