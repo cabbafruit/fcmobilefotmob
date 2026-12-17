@@ -1,0 +1,142 @@
+14 00:00 F 1.0 pD
+15.6 00:34 D 2.0 pF
+17.13 01:09 F 3.0 pS
+17.93 01:27 S 1.0 pG
+21.9 02:57 G 7.0 beat:u
+22.95 03:21 G 2.0 pR
+23.95 03:44 R 2.0 pB long third
+27.65 05:08 B 5.0 fail:l
+27.65 05:08 l 1.0 tackle:B
+28.65 05:31 l 2.0 pk
+30.1 06:04 k 1.0 lost:N
+30.1 06:04 N 1.0 tackle:k
+31.35 06:32 N 2.0 pB
+34.37 07:41 B 5.0 miss Cross beyond Ronaldo
+35.25 08:01 c 1.0 int
+37.8 08:59 c 1.0 gkthrow miss
+38.93 09:25 F 2.2 int blocked:11:7:foot:0:0:1
+39.35 09:35 b 1.0 block Behind the diving keeper
+41.35 10:20 b 3.0 pn
+41.86 10:32 n 1.0 ph
+43.1 11:00 h 2.0 pm line long
+45.9 12:04 m 2.0 pv
+46.9 12:26 v 1.0 pm
+48.5 13:03 m 2.0 pv line third
+53.8 15:03 v 7.0 lost:G
+53.8 15:03 G 1.0 tackle:v
+55.6 15:48 T 2.0 rec pG long
+58.9 17:11 G 3.0 pB long
+62.85 18:50 B 4.0 miss long
+67.85 19:43 k 1.0 throw:l
+69.15 20:13 l 2.0 pm
+70.45 20:43 m 2.0 pk
+71.85 21:14 k 2.0 lost:N
+71.85 21:14 N 1.0 tackle:k
+72.45 21:28 N 1.0 pB
+73.35 21:48 B 2.0 pF line
+76.6 23:02 F 3.0 pS third
+80.9 24:40 S 6.0 miss
+82.7 25:21 b 1.0 int
+85 26:13 b 3.0 pm long line
+87.4 27:07 m 2.0 pf
+88.10 27:23 f 1.0 pv line third Direct pass outside the four-second creation window
+92.30 28:59 v 6.2 goal:12:3:foot:0:0.85:1
+98.25 29:17 F 1.0 pD
+99.25 29:40 D 2.0 pR
+100.57 30:10 R 2.0 pN
+102.6 30:57 N 3.0 pB
+105.25 31:57 B 4.0 pN
+107.7 32:53 N 3.0 pF
+109.6 33:36 F 2.0 lost:h
+109.6 33:36 h 1.0 tackle:F
+110.5 33:57 h 1.0 pk
+117.35 36:32 k 10.0 carry
+118.6 37:00 k 2.0 miss
+120.65 37:46 G 3.0 int pD
+121.88 38:14 D 2.0 pR
+123.75 38:56 R 3.0 pS
+127.2 40:14 S 4.0 fail:n
+127.2 40:14 n 1.0 tackle:S
+129 40:55 n 3.0 carry Forced out
+133.92 42:07 N 1.0 throw:S
+135.65 42:47 S 2.0 pD line third
+139.4 44:13 D 5.0 beat:h
+140.4 44:36 D 2.0 wide:20:3:foot:1:0:1
+147.8 45:00+1 c 1.0 pl
+148.88 45:00+1 l 1.0 pr
+150 45:00+1 r 2.0 carry
+162.55 45:03 f 1.0 pk
+163.6 45:27 k 2.0 pr
+164.6 45:50 r 2.0 pl
+167.6 46:57 l 4.0 lost:N
+167.6 46:57 N 1.0 tackle:l
+169.32 47:36 N 3.0 pR
+170.5 48:03 R 2.0 pD
+176.36 50:16 D 7.0 lost:m
+176.36 50:16 m 1.0 tackle:D
+177.65 50:45 m 2.0 miss
+178 50:53 R 1.0 int pP
+179 51:16 P 2.0 pG
+180.35 51:47 G 2.0 pD line third
+185.6 53:46 D 7.0 carry Heavy touch
+187.25 54:23 l 3.0 rec pk
+189.57 55:16 k 3.0 pm
+192.42 56:21 m 4.0 pf
+194.8 57:15 f 3.0 pv third
+196.54 57:54 v 3.0 pf
+197.77 58:22 f 2.0 pv
+199.85 59:09 v 3.0 pn
+203.8 60:39 n 5.0 miss
+204.75 61:01 N 2.0 int miss
+206 61:29 u 2.0 rec pr
+208.15 62:18 r 3.0 pm line
+209.15 62:40 m 3.3 goal:12:2:foot:1:0.86:1
+215.77 62:59 F 1.0 pB
+216.35 63:06 B 1.0 pR
+217.25 63:27 R 2.0 pF
+219 64:08 F 3.0 beat:r
+221.8 65:14 F 4.0 pB third
+224.95 66:28 B 4.0 miss
+227.2 67:21 c 1.0 claim int
+229.55 68:17 c 1.0 gkthrow pm long
+231.9 69:12 m 2.0 pv
+235.45 70:36 v 5.0 lost:M
+235.45 70:36 M 1.0 tackle:v
+236.5 71:00 M 2.0 miss
+237.9 71:33 u 2.0 int lost:S
+237.9 71:33 S 1.0 tackle:u
+239.2 72:04 S 2.0 pD
+240.24 72:28 D 2.0 pF
+241.85 73:06 F 2.0 pD line third
+243.77 73:52 D 3.2 saved:12:4:foot:0:0.6:1
+244.2 74:02 c 1.0 save
+245.6 74:33 B 1.1 rec pG
+246.45 74:53 G 1.1 carry ~ Challenge obscures a possible rebound strike
+246.55 74:55 n 0.0 review ~ No confirmed shot to block
+247.6 75:19 h 1.0 clear
+250.9 76:34 P 2.0 rec pR
+252 76:59 R 2.0 pG
+253.23 77:27 G 2.0 pF line third
+257.6 79:06 F 5.4 miss ~ Deflected delivery from tight angle could be a shot
+260.9 80:06 k 0.0 sub:y
+266 80:13 R 1.0 pP
+267.4 80:44 P 1.1 air:h saved:12:4:head:1:0.83:0
+268 80:59 c 1.0 save
+272 82:10 B 0.0 sub:Y
+277 82:12 R 1.0 pY
+280.8 83:39 Y 4.3 saved:15:14:foot:1:0.5:1
+281.8 84:01 c 1.0 save dive
+284.5 85:03 c 1.0 pm long
+286.5 85:48 m 2.0 py
+288.8 86:40 y 3.0 pf
+291 87:30 f 3.0 pr
+295.85 89:21 r 6.0 py third
+296.6 89:38 y 1.0 pl
+298 90:00+1 l 2.0 py
+300.75 90:00+1 y 4.0 pf
+301.86 90:00+1 f 2.0 saved:19:2:foot:0:0.77:1
+302.35 90:00+1 C 1.0 save dive
+309.25 90:00+1 Y 1.0 clear
+313 90:00+1 F 3.0 rec pY
+314 90:00+1 Y 2.0 pS
+315 90:00+1 S 1.0 carry

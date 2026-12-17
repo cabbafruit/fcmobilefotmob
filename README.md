@@ -1,6 +1,6 @@
 # FC Tracker
 
-Open Matches.html directly, or run `node server.mjs` and visit http://127.0.0.1:4173. Requires Node 20+, Python 3.10+, and FFmpeg for video preparation. No npm packages required.
+Open Matches.html directly, or run `node server.mjs` and visit http://127.0.0.1:4173. Requires Node 20+, Python 3.10+, and macOS with Swift and AVFoundation for video preparation. No npm packages required.
 
 Drop recordings into ~/Downloads/FC recordings and ask Astra in this checkout to “Analyze all new recordings in parallel and update Matches.” See AGENTS.md for the ingestion procedure. Refresh the Node homepage to see pending videos. Duplicate content is skipped. Only reviewed event records produce stats. Run `node export.mjs` to refresh offline pages and CSVs. Both commands accept --folder PATH.
 
@@ -8,7 +8,9 @@ Ratings are estimates based on a 6.0 starting score and role-specific multiplier
 
 ## Efficient review
 
-Run `python3 tracker.py --prepare --jobs 3 --brief` for the new queue and recording metadata without scoring the archive. Add `--folder PATH` if needed. Use `python3 inspect_play.py "video.mov" 12.3 41.8` to cache native-cadence detail sheets under .review. Optional `--fps 10` spans about two seconds and `--crop 800:500:600:200` selects a region after rotation.
+Use Astra’s native video analyzer (get_metadata then video_view) for every review, including close calls. Never use FFmpeg, ffprobe, contact sheets, inspect_play.py or exported previews for analysis. If native review fails, report the blocker without switching analyzers.
+
+Run `python3 tracker.py --prepare --jobs 3 --brief` in this checkout. Use --folder PATH to override ~/Downloads/FC recordings. Read parts from .review/<digest>/source.json. Files over 512 MiB are automatically split with Apple AVFoundation without re-encoding. For split recordings, launch one independent subagent per part in parallel, batching only when slots are full. Give each worker its path, start, end and these review rules. Workers use native video_view, reuse the source reference and return observed events, clock, lineup and uncertainty with original video seconds (part.start + local seconds). Never write shared match files from workers. The coordinator checks both sides of boundaries for possession, assists, substitutions and duplicates, then merges once using the original SHA-256, filename and recording time. Never commit clips, originals or .review.
 
 After evidence generation, `node export.mjs` checks frame references, JPEG markers, goal metadata counts, touch totals and rating ranges before writing HTML. It prints a summary per match. Missing optional evidence is flagged for review. Visual attribution, play intent and actual image content still require review.
 

@@ -55,18 +55,19 @@ def prepare(item):
     digest,path = item
     dest = root/'.review'/digest
     dest.mkdir(parents=True,exist_ok=True)
-    if not (dest/'ready').exists():
-        subprocess.run(['ffmpeg','-v','error','-y','-i',str(path),'-vf',
-            'fps=1,scale=600:-2,tile=3x4','-q:v','3',str(dest/'sheet-%04d.jpg')], check=True)
-        (dest/'ready').write_text(path.name)
+    manifest = dest/'source.json'
+    info = json.loads(manifest.read_text()) if manifest.exists() else {}
+    if (not info.get('parts') or info.get('video') != path.name
+            or any(not Path(p['path']).is_file() or Path(p['path']).stat().st_size != p['bytes']
+                   for p in info['parts'])):
+        data = json.loads(subprocess.check_output([
+            'swift', '-suppress-warnings', '-module-cache-path',
+            str(root/'.review'/'swift-cache'), str(root/'native_video.swift'),
+            str(path.resolve()), str(dest)]))
+        data['recorded'] = data.get('recorded') or info.get('recorded')
+        info = dict(video=path.name, sha256=digest, **data)
+        manifest.write_text(json.dumps(info, indent=2)+'\n')
     if args.brief:
-        probe = json.loads(subprocess.check_output([
-            'ffprobe','-v','error','-show_entries','format=duration:format_tags=creation_time',
-            '-of','json',str(path)]))['format']
-        info = dict(video=path.name, sha256=digest,
-                    recorded=probe.get('tags', {}).get('creation_time'),
-                    duration=float(probe['duration']), sheets=len(list(dest.glob('sheet-*.jpg'))))
-        (dest/'source.json').write_text(json.dumps(info, indent=2)+'\n')
         return json.dumps(dict(directory=str(dest), **info))
     return str(dest)
 

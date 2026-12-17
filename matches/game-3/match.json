@@ -1,0 +1,94 @@
+{
+  "playerIds": {
+    "F": "ronaldo-nazario",
+    "f": "ronaldo-nazario"
+  },
+  "sides": [
+    {
+      "name": "spursjf",
+      "lines": [
+        [
+          "C"
+        ],
+        [
+          "N",
+          "P",
+          "T",
+          "M"
+        ],
+        [
+          "B",
+          "R",
+          "G",
+          "S"
+        ],
+        [
+          "D"
+        ],
+        [
+          "F"
+        ]
+      ]
+    },
+    {
+      "name": "Xero",
+      "lines": [
+        [
+          "c"
+        ],
+        [
+          "n",
+          "h",
+          "b",
+          "l"
+        ],
+        [
+          "u",
+          "r"
+        ],
+        [
+          "m"
+        ],
+        [
+          "v",
+          "f",
+          "k"
+        ]
+      ]
+    }
+  ],
+  "minutes": 90,
+  "video": "Game 3.mov",
+  "recorded": "2026-12-17T05:08:04.000000Z",
+  "sha256": "eda21b9d9b639ea767d3d554af6afc65a6c24ac75da7da0fab3fd709b631b6ae",
+  "title": "Game 3",
+  "score": [
+    0,
+    2
+  ],
+  "half": [
+    0,
+    1
+  ],
+  "goalMinutes": [
+    "30",
+    "63"
+  ],
+  "goalCards": [
+    564,
+    1266
+  ],
+  "stills": {
+    "Home XI": 6,
+    "Away XI": 36,
+    "Away substitution": 1566,
+    "Home substitution": 1632,
+    "Full time": 1902
+  },
+  "redactTop": [
+    114,
+    128
+  ],
+  "notes": "Touch counts in traffic and shot geometry are estimates. The clock around 1:57–2:05 is interpolated where a notification obscures it. Gerrard’s contested rebound is excluded because a shot release is unclear. Ronaldo’s near-post delivery before the first corner is treated as a cross.",
+  "frames": true
+}

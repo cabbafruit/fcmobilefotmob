@@ -3,7 +3,6 @@ import base64
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
@@ -28,15 +27,28 @@ def build(folder, video):
         indices.update(frame + delta for delta in offsets if frame + delta >= 0)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         stage = Path(tmp)
-        terms = [f'eq(n,{i})' for i in sorted(indices)]
-        select = '+'.join('(' + '+'.join(terms[i:i+30]) + ')' for i in range(0,len(terms),30))
-        subprocess.run(['ffmpeg','-v','error','-i',str(video),'-vf',
-                        f"fps=6,select='{select}',scale=1130:-2",'-fps_mode','vfr',
-                        '-q:v','4',str(stage / '%06d.jpg')],check=True)
-        images = sorted(stage.glob('*.jpg'))
-        if len(images) != len(indices):
-            raise ValueError('Check recording length and requested frame indices')
-        frames = {i:base64.b64encode(img.read_bytes()).decode() for i,img in zip(sorted(indices), images)}
+        cache = Path(__file__).resolve().parent / '.review' / meta['sha256'] / 'native-frames'
+        previous = {}
+        prefix = f'window.loadFrames({json.dumps(folder.name)},'
+        if meta.get('frames') and (folder/'frames.js').exists():
+            raw = (folder/'frames.js').read_text().strip()
+            if raw.startswith(prefix) and raw.endswith(');'):
+                previous = json.loads(raw[len(prefix):-2])
+        frames = {}
+        missing = []
+        for index in sorted(indices):
+            image = cache / f'{index}.jpg'
+            if image.is_file():
+                data = image.read_bytes()
+                if not (data.startswith(b'\xff\xd8') and data.endswith(b'\xff\xd9')):
+                    raise ValueError(f'Invalid JPEG: {image}')
+                frames[index] = base64.b64encode(data).decode()
+            elif str(index) in previous:
+                frames[index] = previous[str(index)]
+            else:
+                missing.append(index)
+        if missing:
+            raise ValueError(f'Supply native JPEG frames under {cache}: {missing}')
         for side in ('Home', 'Away'):
             key = side + ' XI'
             if key in stills and meta.get('portraits'):

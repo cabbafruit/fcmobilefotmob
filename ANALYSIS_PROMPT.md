@@ -4,9 +4,11 @@ Analyze every new FC Mobile recording in parallel and update the local tracker w
 
 ## 1. Establish the match
 
-- Run `python3 tracker.py --prepare --jobs 3 --brief`. Use `--folder PATH` for a supplied location. Assign one independent review directory per worker. Keep footage and .review out of Git. Only the coordinator merges records and exports.
-- Use the one-second sheets to navigate. Watch the entire live sequence from kickoff to whistle, including quiet possession, restarts and added time. Inspect original frames with FFmpeg at native cadence for close decisions. Six-fps website previews can skip contact. Check for cuts, duplicated sequences, pauses and missing play. Replays and highlights are alternate views of the same event.
-- Use ffprobe recording metadata, full SHA-256 and a unique lowercase slug. Verify scoreboard order, kits, attacking direction each half, kickoff, halftime and final score from footage. Distinguish video seconds from game clock. Never infer facts from filenames.
+Use Astra’s native video analyzer (get_metadata then video_view) for every review, including close calls. Never use FFmpeg, ffprobe, contact sheets, inspect_play.py or exported previews for analysis. If native review fails, report the blocker without switching analyzers.
+
+Run `python3 tracker.py --prepare --jobs 3 --brief` in this checkout. Use --folder PATH to override ~/Downloads/FC recordings. Read parts from .review/<digest>/source.json. Files over 512 MiB are automatically split with Apple AVFoundation without re-encoding. For split recordings, launch one independent subagent per part in parallel, batching only when slots are full. Give each worker its path, start, end and these review rules. Workers use native video_view, reuse the source reference and return observed events, clock, lineup and uncertainty with original video seconds (part.start + local seconds). Never write shared match files from workers. The coordinator checks both sides of boundaries for possession, assists, substitutions and duplicates, then merges once using the original SHA-256, filename and recording time. Never commit clips, originals or .review.
+- Watch the entire live sequence from kickoff to whistle, including quiet possession, restarts and added time. Request dense native video_view windows for close decisions. Six-fps website previews can skip contact. Check for cuts, duplicated sequences, pauses and missing play. Replays and highlights are alternate views of the same event.
+- Use original recording metadata, full SHA-256 and a unique lowercase slug. Verify scoreboard order, kits, attacking direction each half, kickoff, halftime and final score from footage. Distinguish video seconds from game clock. Never infer facts from filenames.
 - Build both starting XIs from visible evidence. Cross-check lineup, shirt number, nameplate, position and movement across frames. A selection cursor can switch before reception. Track same-name players by team and code. Use one unique case-sensitive alphanumeric character per player and roles from ratings.py. Order formation lines from keeper forward, left to right from that team's perspective.
 - Track active players. Record each substitution once on the outgoing player with `sub:X` for incoming X, zero contacts and matching end/start minutes. Verify changes at halftime too. Exclude unused bench players. Never fill a missing identity from a typical squad.
 
@@ -156,7 +158,7 @@ Use ratings.py for new GK/G and SK/SWK ratings. Preserve Games 1 and 2 on the or
 
 ## Automated review steps
 
-Use the compact preparation queue and each .review/<digest>/source.json for the filename, SHA-256, creation time and duration. Investigate missing timestamps. Never use file modification time as recording time. Batch close decisions with `python3 inspect_play.py "<video>" 23.25 48.83` (replace sample seconds). Use `--crop width:height:x:y` for detail and `--fps 10` for wider context. Default sheets contain up to 20 consecutive source frames. Centering uses average frame rate, so inspect adjacent intervals for variable-rate recordings.
+Verify source.json against the original. Investigate missing timestamps. Never use modification time. Use sparse native windows for navigation and dense native windows around contacts.
 
 Use the audit summary from node export.mjs for programmatic checks. Investigate errors, warnings and flagged seconds. Avoid dumping historical match JSON or rechecking arithmetic by hand. Still verify identities, actions, scoring decisions, shared player identities and visual evidence against footage.
 
