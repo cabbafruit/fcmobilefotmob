@@ -174,5 +174,13 @@
     ],
     "source": "https://fifaindex.com/players/190871-neymar-jr/fc24",
     "photo": "https://images.fifaindex.com/fc24/players/190871.webp"
+  },
+  "erling-haaland": {
+    "name": "Erling Haaland",
+    "aliases": [
+      "Haaland"
+    ],
+    "source": "https://fifaindex.com/players/239085-erling-haaland",
+    "photo": "https://images.fifaindex.com/fc27/players/239085.webp"
   }
 }

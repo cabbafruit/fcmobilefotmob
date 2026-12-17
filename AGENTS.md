@@ -43,4 +43,4 @@ Use players/registry.json for stable identities across teams and matches. Resolv
 
 Link only. Never download, crop or cache portrait files in the project. Reports load images on demand and fall back to older editions or the position automatically. Store the newest edition that has the photo unless the user picks one. Browser caching is automatic. Preserve original match evidence separately. Re-export after changing the registry.
 
-For every future game apply the Key actions section of ANALYSIS_PROMPT.md, including reviewVersion 5, carry progress, cross, goalline, lastman and penwon modifiers and verification of big chances created and penalty saves.
+For every future game apply sections 3A and 5A of ANALYSIS_PROMPT.md in every review and split-part worker brief, including reviewVersion 5, carry progress, cross, goalline, lastman and penwon modifiers and verification of big chances created and penalty saves.

@@ -1,0 +1,93 @@
+{
+  "playerIds": {
+    "K": "ronaldo-nazario",
+    "j": "ronaldo-nazario"
+  },
+  "sides": [
+    {
+      "name": "spursjf",
+      "lines": [
+        [
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        [
+          "F",
+          "G",
+          "H",
+          "I"
+        ],
+        [
+          "J"
+        ],
+        [
+          "K"
+        ]
+      ]
+    },
+    {
+      "name": "Xero",
+      "lines": [
+        [
+          "a"
+        ],
+        [
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        [
+          "f",
+          "g"
+        ],
+        [
+          "h"
+        ],
+        [
+          "i",
+          "j",
+          "k"
+        ]
+      ]
+    }
+  ],
+  "minutes": 120,
+  "video": "Game 5.mov",
+  "recorded": "2026-12-17T07:41:21Z",
+  "sha256": "493fee17099df3d63d258f06be32c519e3884d3ecc523fa88b3a0c09fbf6fbe4",
+  "title": "Game 5",
+  "score": [
+    1,
+    2
+  ],
+  "half": [
+    1,
+    0
+  ],
+  "goalMinutes": [
+    "26",
+    "52",
+    "118"
+  ],
+  "goalCards": [
+    504,
+    1026,
+    2491
+  ],
+  "stills": {
+    "Home XI": 12,
+    "Away XI": 42,
+    "Away substitution (80′)": 1574,
+    "Home substitution": 1598,
+    "Away substitution (105′)": 2245,
+    "Full time": 2564
+  },
+  "reviewVersion": 5,
+  "frames": true
+}

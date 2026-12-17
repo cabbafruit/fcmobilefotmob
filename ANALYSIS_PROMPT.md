@@ -33,6 +33,31 @@ For every shot, possible assist, contested touch, turnover and save, reconstruct
 - **Successful dribble** (`beat:X`) requires a specific opponent actively challenging or closing the route, a move past that opponent and retained usable control shown by the next touch or deliberate action. A defender who stays goal-side has not been beaten. Count distinct opponents only when each challenge is clear. One move against one defender is one duel even with several feints.
 - **Failed dribble** (`fail:X`) means X knocks the ball away during an attempted take-on. **Dispossessed without a take-on** (`lost:X`) means X strips a player controlling or shielding it. Choose one. At identical video time add X's `tackle:Y` against carrier Y. Never turn an unforced heavy touch, failed pass or ball rolling out into a tackle. Describe unsupported losses in notes.
 
+### 3A. Progressive passes and carries
+
+Apply these FC Tracker definitions to both teams, including substitute and goalkeeper actions. Confirm attacking direction after each restart or camera change. Use the ball's position on the pitch. The attacking third is the third nearest the opponent's goal, starting two thirds of the way from the team's own goal line. Estimate it from the halfway line and goal lines, allowing for perspective. Do not measure screen pixels or camera travel.
+
+**Progressive passes** are completed passes meeting either test below. Compare the ball at release with the intended teammate's first controlled touch or deliberate first-time play. Exclude any run after reception.
+
+- `third` requires release outside the attacking third and reception inside it. Even a short pass across that boundary counts. A delivery entirely within the third cannot earn this tag.
+- `line` requires an identifiable midfield or defensive unit of at least two opponents between the passer and the opposition goal at release. The pass must reach a teammate on the goal side of that unit, bypassing it through, over or around it. Beating one isolated opponent or passing sideways in front of a block is insufficient. This can happen in any third.
+- Record both tags when both tests pass. The scorer counts one progressive pass, one line break and one final-third entry. There is no `progress` tag for passes. Distance alone, a cross, an assist or an accurate long ball never automatically qualifies. Failed deliveries, throw-ins and releases at the whistle earn zero progressive passes.
+
+**Progressive carries** require the same player to move the ball under control, reduce its distance to the centre of the opponent's goal by **at least 10 m net**, and finish in the attacking third. Starting inside that third is allowed.
+
+1. Compare the first controlled ball position with the final controlled position before a pass, shot, challenge or loss. Exclude the flight of any pass or shot. Use the penalty area depth (16.5 m) or centre circle radius (9.15 m) as scale references.
+2. Measure the reduction in distance to goal, not the path travelled. A 20 m run sideways gaining only 3 m fails. Moving from 32 m to 22 m from goal qualifies if the endpoint is in the attacking third. A 15 m gain ending in midfield fails.
+3. Log `carry progress` once on its own row for a qualifying uninterrupted run, even for a 25 m gain. Use actual carry contacts only. A subsequent pass, shot or take-on gets its own row and contacts. Exclude ground gained during a take-on and never join separate runs across a duel or loss of control.
+4. For ordinary movement use `carry`. If distance, control or boundaries are uncertain, revisit the native footage, keep only verified tags and add a `~` note. Across split clips return both endpoints and any uncertainty for the coordinator to reconcile once.
+
+| Illustrative tags | Analyst decision |
+|---|---|
+| `pB long` | Completed 30 m switch with no line break or third entry. Zero progressive passes. |
+| `pB third` | Completed 4 m pass entering the attacking third. One progressive pass. |
+| `pB line third long` | Completed long pass meeting both tests. One progressive pass. |
+| `miss long cross` | Failed wide delivery. One failed pass and cross, zero progression. |
+| `carry progress` then `pB line` | A qualifying run followed by a distinct line-breaking pass. One of each. |
+
 ## 4. Classify attempts and creation
 
 A **shot** is a deliberate attempt to score, including a header, volley, toe poke, direct free kick, penalty or intentional rebound finish. Judge intent at release using body orientation, strike motion, target, available teammates and projected flight. A blocked effort can be a shot even if it travels centimetres. A cross caught by the keeper, a miscontrol or a ball simply passing near goal is insufficient. Inspect ambiguous cross-shots from before release. Count one outcome per attempt.
@@ -68,6 +93,19 @@ A loose rebound requires a new deliberate attempt for a second shot. A double pa
 - `foulby:X` goes on the fouled player when X commits a confirmed foul. Check whistle, advantage indication and restart direction. `beat`, `tackle` and `foulby` already award ground wins. Never duplicate with `win`. Record `off` on the penalized attacker only after confirmed offside. Position alone is insufficient.
 - `save` belongs only to the keeper stopping a qualifying shot. Distinguish crosses claimed, sweeper actions, routine back-passes and loose-ball pickups. Track subsequent distribution separately. Verify corners, goal kicks, throw-ins, free kicks and penalties against restart location and possession. Use notes for cards, injuries or unsupported details. Do not invent tags.
 
+### 5A. Key actions (reviewVersion 5)
+
+Set `"reviewVersion": 5` in match.json for new reviews. Evaluate both sides. Place action tags before notes. Use at most one of `cross`, `goalline`, `lastman` or `penwon` per row. Ordinary pass modifiers can accompany a cross. Do not add contacts for modifiers or write separate rows for automatic stats.
+
+| Field | Evidence and recording rule |
+|---|---|
+| Crosses (accurate) | A deliberate delivery from a wide area into the penalty area for a teammate, including low balls and wide set pieces. Exclude short corners, central square passes and shots. Use `pB cross` for a completion to B or `miss cross` for a failed attempt. One pass, one cross attempt. Show completions / attempts, so one failed cross is 0/1 (0%). No attempts means no percentage. |
+| Big chances created | Automatically credited to the verified final passer under section 4 when the non-penalty shot has unrounded xG ≥ 0.30, scored or missed. A rounded display of 0.30 alone is insufficient. Do not tag the passer again. |
+| Clearances off the line | An outfielder stops a ball that would otherwise cross the goal line between the posts, at the line. Use `block goalline` for a shot or `clear goalline` for a loose ball. A routine six-yard clearance or keeper save does not qualify. |
+| Last-man tackles | Use `tackle:B lastman` only when the final covering defender legally stops B's clear route to goal. Verify no other outfield defender could intervene and pair B's loss at the same time. Exclude ordinary deep tackles, blocks and interceptions. |
+| Penalties won and conceded | Confirm the penalty award from the referee decision and restart. On the fouled player's row use `foulby:B penwon` where B is the identified offender. The scorer awards one penalty won and one conceded, regardless of conversion. Never infer the victim from the taker, assign an unknown offender or count a second foul. |
+| Penalty saves | A saved `pen` shot followed by the active keeper's `save` generates this stat automatically. Add `dive` only for a confirmed diving stop. A miss or unassisted woodwork hit earns no save. Exclude shootouts. |
+
 ## 6. Record, audit and publish locally
 
 Prepare match.json, roster.csv and events.txt in each review directory using matches/game-1 for structure. Follow AGENTS.md for optional assets. Each chronological event row uses:
@@ -100,6 +138,8 @@ Verify match title, video filename, recorded timestamp, sha256, minutes, score, 
 - Tackles, Blocks, Clearances, Interceptions, Recoveries, Dribbled past
 - Saves, Ground wins, Ground duels, Ground duels won %, Aerial wins, Aerial duels
 - Aerial duels won %, Was fouled, Fouls committed, Rating
+
+For modern matches insert these fields before Rating in order: Big chances created, Accurate crosses, Cross attempts, Crosses (accurate) %, Clearances off the line, Last-man tackles, Penalties won, Penalty saves, Progressive passes, Progressive carries, Penalties conceded. Verify player and team totals against sections 3A and 5A. Count the union of completed line breaks and third entries, never their raw sum. Confirm each team's penalties won equal the opponent's penalties conceded. Preserve blanks for unreviewed fields, including progressive carries before version 5. Games 1–4 lack full coverage. Never change their review version on a routine rebuild.
 
 For new matches append Goals conceded, xGOT faced, Goals prevented, Diving save, Saves inside box, Acted as sweeper, Punches, Throws and High claim after Rating. Leave these nine fields blank for outfield players. Games 1 and 2 retain 52 fields.
 
@@ -152,7 +192,7 @@ Flag ambiguous actions and omit disputed tags. Reconcile keeper totals with oppo
 Use the current model in ratings.py for every match. Start at 6.0, apply position-weighted contributions, and clamp to 1–10. Rank players on observed actions without extrapolating substitutes to a full match. The weights are project estimates.
 
 - Finishing uses open-play and non-penalty set-piece goals, non-penalty xG and shot execution (xGOT minus xG on non-penalty shots on target). Penalties use a smaller actual-versus-expected result. Big chances missed remain visible and their expected cost already enters through xG.
-- Creation uses assists, xA and chances created. Passing values short and long attempts separately, with premiums for completed line breaks and final-third entries. Carries use dribbles won and dispossessions. Add capped box involvement on non-shot rows and a small offside deduction.
+- Creation uses assists, xA and chances created. Passing values short and long attempts separately, with premiums for completed line breaks and final-third entries. Carrying uses progressive carries, dribbles won and dispossessions. Add capped box involvement on non-shot rows and a small offside deduction.
 - Use standalone ground duels in the duel component. Tackles, dribbles and fouls contribute through their own actions. Aerial duels contribute separately. Weight defending actions by role and award eligible defensive roles a clean-sheet bonus after 60 game-clock minutes.
 - Rate all keepers on goals prevented (unrounded xGOT faced minus goals conceded), saves, distribution, common defensive actions and qualifying clean sheets. Add difficulty and specialist actions where the detailed keeper evidence is tracked. Throws are covered by distribution when the pass outcome is recorded. A conceded goal suffices for keeper eligibility.
 - Total touches measure involvement. Combined xG + xA, defensive contributions, accuracy percentages and raw shot counts are display metrics derived from actions already represented in the model. Games 1 and 2 keep their original CSV columns and omit untracked keeper details from the breakdown.
@@ -168,17 +208,3 @@ Use the audit summary from node export.mjs for programmatic checks. Investigate 
 Use players/registry.json for stable identities across teams and matches. Resolve aliases locally first. Pin ambiguous names with match.json playerIds by roster code. Verify new identities against FIFA Index, including nationality and position. Store the profile source and a direct https://images.fifaindex.com/<edition>/players/<number>.webp URL once per player. Omit photo when uncertain. Keep match roles and stats independent of the registry.
 
 Link only. Never download, crop or cache portrait files in the project. Live and exported reports load remote images on demand, try PNG if WebP fails, and display the position when unavailable. Browser caching is automatic. Preserve original match evidence separately. Re-export after changing the registry.
-
-## Key actions (reviewVersion 5)
-
-Review both teams for these modifiers on every new recording. Set reviewVersion to 5 in match.json. Use one modifier per action before notes. Flag ambiguous evidence without awarding a bonus.
-
-- Add `cross` to `pX` or `miss` for an intentional wide delivery into the penalty area, including wide set pieces and low deliveries. Exclude short corners, shots and square passes originating centrally. Use normal pass completion rules. Verify accurate crosses / attempts and percentage. Crosses already count in passing and receive no separate bonus.
-- Add `goalline` to `block` for a shot or `clear` for a loose ball when an outfielder prevents the ball crossing the goal line at the line. Count the base action once.
-- Add `lastman` to `tackle:X` only when the final covering defender denies a clear path to goal. Verify the paired loss.
-- Add `penwon` to `foulby:X` only for the identified victim of a confirmed penalty award. Never infer the winner from the taker.
-- Check automatic penalty saves from saved pen shots paired with save. Include dive when observed. Verify big chances created against the final pass for each non-penalty shot with unrounded xG >= 0.30, including goals.
-- Check the eleven new player export columns for modern games (big chances created, accurate crosses, cross attempts, cross percentage, clearances off the line, last-man tackles, penalties won, penalty saves, progressive passes, progressive carries and penalties conceded). Games 1–2 retain original columns. Games 1–4 lack full modifier coverage unless explicitly re-reviewed.
-
-- Verify progressive passes as completed passes with line or third, counting each delivery once. A line break takes priority for rating. Check penalties conceded against the opponent named by foulby:X on a penwon row.
-- Use a separate `carry progress` row when the player moves the ball under control at least 10 metres closer to goal and ends in the attacking third. Use pitch markings to verify distance. Count once per uninterrupted run. Exclude the metres gained in a take-on, separate any subsequent action and never reuse touches. If uncertain use ordinary carry and flag the decision. Older reviews through version 4 lack this coverage.
