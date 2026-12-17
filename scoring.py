@@ -11,6 +11,12 @@ LEGACY_RECORDINGS = {
     "d78aabec66946b9ac206ac438947b92222b55a74f2046a7461e94715770b3632",
     "6c88032a01060df86f44d13b31003367715f8b1abc26685c11e86def3480d74e",
 }
+PRE_V4 = LEGACY_RECORDINGS | {
+    "eda21b9d9b639ea767d3d554af6afc65a6c24ac75da7da0fab3fd709b631b6ae",
+    "cf2da02fe305384402be47820b7650cc6bd86a53660515bd9fb717f161858bb3",
+}
+MODIFIERS = {'cross': 'Crosses (accurate)', 'goalline': 'Clearances off the line',
+             'lastman': 'Last-man tackles', 'penwon': 'Penalties won'}
 KEEPER_TAGS = {
     'dive': 'Diving save', 'sweep': 'Acted as sweeper', 'punch': 'Punches',
     'gkthrow': 'Throws', 'claim': 'High claim',
@@ -83,8 +89,16 @@ def score(root, meta, output):
         return players[i]['player']
     groups = {'Overview': 'Minutes played|Goals|Assists|Expected goals (xG)|Expected goals on target (xGOT)|Expected assists (xA)|xG + xA|Accurate passes|Chances created|Shots on target|Shots off target|Shot accuracy', 'Attack': 'Big chances missed|Touches|Touches in opposition box|Successful dribbles|Passes into final third|Line-breaking passes|Accurate long balls|Dispossessed|Offsides|Non-penalty xG', 'Defense': 'Defensive contributions|Tackles|Blocks|Clearances|Interceptions|Recoveries|Dribbled past|Saves', 'Duels': 'Ground duels won|Aerial duels won|Was fouled|Fouls committed'}
     groups = {k: v.split('|') for k, v in groups.items()}
+    groups['Key actions'] = ['Big chances created', *MODIFIERS.values(), 'Penalty saves']
+    groups['Key actions'] += ['Progressive passes', 'Progressive carries', 'Penalties conceded']
+    version = meta.get('reviewVersion', 3 if meta['sha256'] in PRE_V4 else 5)
+    tracked = version >= 4
+    missing = set() if tracked else {*MODIFIERS.values(), 'Penalties conceded'}
+    if version < 5:
+        missing.add('Progressive carries')
     labels = sum(groups.values(), [])
     ratios = {'Accurate passes': ('Completed passes', 'Pass attempts'), 'Shot accuracy': ('Shots on target', 'Shots'), 'Successful dribbles': ('Dribbles won', 'Dribble attempts'), 'Accurate long balls': ('Long balls completed', 'Long balls attempted'), 'Ground duels won': ('Ground wins', 'Ground duels'), 'Aerial duels won': ('Aerial wins', 'Aerial duels')}
+    ratios['Crosses (accurate)'] = ('Accurate crosses', 'Cross attempts')
     xg, xgot, xa = labels[3:6]
     floatkeys = [xg, xgot, xa, 'xG + xA', 'Non-penalty xG']
 
@@ -147,9 +161,28 @@ def score(root, meta, output):
         passed = None
         if pending and (pending[1] != i or ts - pending[2] > 4 or 'sub' in row):
             pending = None
+        penalty_stop = False
         keeper_actions = set()
+        modifiers = set()
+        actions = []
         for j, tag in enumerate(tokens):
             key, *args = tag.split(':')
+            if key == 'progress':
+                if args or version < 5 or not tc or actions != ['carry']:
+                    raise ValueError('Use carry progress on a separate reviewed action: ' + row)
+                actions.append(key)
+                s['Progressive carries'] += 1
+                desc.append('progressive carry')
+                continue
+            if 'progress' in actions and key[0].islower():
+                raise ValueError('Separate progressive carry from next action: ' + row)
+            if key in MODIFIERS:
+                if args or modifiers or not tracked:
+                    raise ValueError('Invalid or untracked modifier: ' + row)
+                modifiers.add(key)
+                continue
+            if key[0].islower():
+                actions.append(tag)
             if key in (*KEEPER_TAGS, 'save'):
                 if active[team(i)] != i or key in keeper_actions or args or not tc:
                     raise ValueError('Invalid keeper action: ' + row)
@@ -158,6 +191,10 @@ def score(root, meta, output):
                     if not awaiting_save or awaiting_save[0] != i:
                         raise ValueError('Unmatched save: ' + row)
                     s['Saves inside box'] += awaiting_save[1]
+                    if awaiting_save[2]:
+                        s['Penalty saves'] += 1
+                        desc.append('penalty save')
+                        penalty_stop = True
                     awaiting_save = None
                 else:
                     s[KEEPER_TAGS[key]] += 1
@@ -215,7 +252,7 @@ def score(root, meta, output):
                     st[keeper]['xGOT faced'] += ot
                     st[keeper]['Goals conceded'] += key == 'goal'
                     if key == 'saved':
-                        awaiting_save = (keeper, float(x) <= 16.5 and float(y) <= 20.16)
+                        awaiting_save = (keeper, float(x) <= 16.5 and float(y) <= 20.16, body == 'pen')
                 s['Shots'] += 1
                 s['Shots on target'] += target
                 s['Shots off target'] += key in ('wide', 'wood')
@@ -230,17 +267,44 @@ def score(root, meta, output):
                 if pending and body != 'pen':
                     creator = pending[0]
                     st[creator]['Chances created'] += 1
+                    if g >= .30:
+                        st[creator]['Big chances created'] += 1
+                        events[pending[3]]['action'] += ' · big chance created'
                     st[creator][xa] += g
                     st[creator]['Assists'] += key == 'goal'
                     e['creator'] = name(creator)
                     related.append(creator)
-                    events[pending[3]]['action'] += ' · ' + ('assist' if key == 'goal' else 'chance created')
+                    if key == 'goal' or g < .30:
+                        events[pending[3]]['action'] += ' · ' + ('assist' if key == 'goal' else 'chance created')
                 pending = None
             else:
                 if key != '~' and key[0].islower():
                     raise ValueError('unknown token ' + key)
                 e['note'] = ' '.join(tokens[j + (key == '~'):])
                 break
+        if penalty_stop and 'dive' in keeper_actions:
+            s['Diving penalty saves'] += 1
+        if modifiers:
+            modifier = modifiers.pop()
+            keys = [tag.split(':')[0] for tag in actions]
+            valid = {
+                'cross': attempt and tc and sum(k == 'miss' or len(k) == 2 and k.startswith('p') for k in keys) == 1,
+                'goalline': tc and i not in keepers and keys.count('clear') + keys.count('block') == 1,
+                'lastman': tc and keys.count('tackle') == 1,
+                'penwon': keys.count('foulby') == 1,
+            }
+            if not valid[modifier]:
+                raise ValueError('Missing or conflicting base action: ' + row)
+            if modifier == 'cross':
+                s['Cross attempts'] += 1
+                s['Accurate crosses'] += complete
+            else:
+                s[MODIFIERS[modifier]] += 1
+                if modifier == 'penwon':
+                    offender = next(a.split(':')[1] for a in actions if a.startswith('foulby:'))
+                    st[offender]['Penalties conceded'] += 1
+            desc.append({'cross': 'cross', 'goalline': 'clearance off the line',
+                         'lastman': 'last-man tackle', 'penwon': 'penalty won'}[modifier])
         if modern:
             if 'dive' in keeper_actions and 'save' not in keeper_actions:
                 raise ValueError('Diving save requires save: ' + row)
@@ -260,8 +324,9 @@ def score(root, meta, output):
                 s['Long balls attempted'] += 1
                 s['Long balls completed'] += complete
             if complete:
-                s['Line-breaking passes'] += 'line' in tokens
-                s['Passes into final third'] += 'third' in tokens
+                s['Progressive passes'] += 'line' in actions or 'third' in actions
+                s['Line-breaking passes'] += 'line' in actions
+                s['Passes into final third'] += 'third' in actions
             pending = (i, passed, ts, len(events)) if complete else None
         if not desc:
             raise ValueError('Missing action: ' + row)
@@ -296,6 +361,12 @@ def score(root, meta, output):
     def flat(i, s):
         row = players[i].copy()
         for k, v in summary(s).items():
+            if not modern and k in groups['Key actions']:
+                continue
+            if k in missing:
+                for column in (*ratios[k], k + ' %') if k in ratios else (k,):
+                    row[column] = ''
+                continue
             if k in ratios:
                 n, d = ratios[k]
                 row[n], row[d] = v
@@ -311,13 +382,17 @@ def score(root, meta, output):
     ratings = {}
     for i, s in st.items():
         values = summary(s)
-        keeper_stats = {**values, **{k: s[k] for k in KEEPER_EXTRA}} if i in keepers else None
+        keeper_stats = {**values, 'Diving penalty saves': s['Diving penalty saves'], **{k: s[k] for k in KEEPER_EXTRA}} if i in keepers else None
         ground_duels = s['Standalone ground wins'], s['Standalone ground losses']
         ratings[i] = rate(players[i], values, events, ground_duels=ground_duels,
                           keeper_stats=keeper_stats, detailed_keeper=modern)
     output('players.csv', [flat(i, s) for i, s in st.items()])
     output('events.csv', events)
-    stats = {i: summary(s) for i, s in st.items()}
+    def display(s):
+        result = summary(s)
+        result.update(dict.fromkeys(missing))
+        return result
+    stats = {i: display(s) for i, s in st.items()}
     extra = {}
     for i in keepers:
         stats[i].update({k: st[i][k] for k in KEEPER_EXTRA})
@@ -325,4 +400,4 @@ def score(root, meta, output):
             stats[i].update(dict.fromkeys(KEEPER_TAGS.values()))
     extra['keeperPanel'] = KEEPER_PANEL
     floatkeys.extend(KEEPER_FLOATS)
-    return dict(meta=meta, ratings=ratings, players=players, stats=stats, **extra, teams={tm: summary(t) for tm, t in totals.items()}, groups=groups, events=events, floats=floatkeys)
+    return dict(meta=meta, ratings=ratings, players=players, stats=stats, **extra, teams={tm: display(t) for tm, t in totals.items()}, groups=groups, events=events, floats=floatkeys)

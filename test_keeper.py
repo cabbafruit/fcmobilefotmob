@@ -60,9 +60,9 @@ class KeeperTest(unittest.TestCase):
             self.assertAlmostEqual(first['xGOT faced'] + second['xGOT faced'],
                                    data['teams']['Xero']['Expected goals on target (xGOT)'], places=4)
             self.assertNotIn('Goals conceded', data['stats']['m'])
-            self.assertEqual(len(out['players.csv'][0]), 61)
+            self.assertEqual(len(out['players.csv'][0]), 72)
             parts = data['ratings']['C']['parts']
-            self.assertEqual(parts['Save difficulty'], .055)
+            self.assertEqual(parts['Save difficulty'], .02)
             self.assertEqual(parts['High claims and punches'], .12)
             self.assertEqual(parts['Sweeping'], .09)
             self.assertEqual(parts['Passing'], .0315)
@@ -75,6 +75,38 @@ class KeeperTest(unittest.TestCase):
 13 52:00 m 1.0 pr long
 14 53:00 m 1.0 win:P
 """)
+            sample = run(rows.replace('16.5:20.16:foot','11:0:pen').replace('9 45:00', '8.5 45:00 r 1 pm cross\n9 45:00').replace('goal:10','goal:4') + '''12 51:00 m 1 miss cross
+13 52:00 P 1 clear goalline
+14 53:00 m 1 lost:P
+14 53:00 P 1 tackle:m lastman
+15 54:00 m 1 foulby:P penwon
+''')
+            self.assertEqual(sample['teams']['Xero']['Crosses (accurate)'], [1,2])
+            self.assertEqual(sample['stats']['m']['Crosses (accurate)'], [0,1])
+            for pid, label in [('P','Clearances off the line'), ('P','Last-man tackles'),
+                               ('m','Penalties won'), ('r','Big chances created'),
+                               ('r','Assists'), ('C','Penalty saves')]:
+                self.assertEqual(sample['stats'][pid][label], 1)
+                self.assertGreater(sample['ratings'][pid]['parts'][label], .4)
+            self.assertEqual(sample['ratings']['C']['parts']['Diving saves'], 0)
+            for tag in ('cross', 'lastman', 'goalline', 'penwon'):
+                with self.assertRaises(ValueError):
+                    run(rows + '12 51:00 m 1 carry ' + tag)
+            self.assertEqual(sample['stats']['P']['Penalties conceded'], 1)
+            self.assertEqual(sample['ratings']['P']['parts']['Penalties conceded'], -.65)
+            progress = run(rows + '12 51:00 m 1 carry progress\n13 52:00 m 1 pr line third\n14 53:00 m 1 miss third\n')
+            self.assertEqual(progress['teams']['Xero']['Progressive passes'], 1)
+            self.assertEqual(progress['stats']['m']['Progressive carries'], 1)
+            self.assertAlmostEqual(progress['ratings']['m']['parts']['Passing'], (.012+.10-.05)*1.10)
+            for rating in progress['ratings'].values():
+                if rating:
+                    self.assertAlmostEqual(sum(rating['parts'].values()), sum(rating['breakdown'].values()))
+            for invalid in ('progress', 'carry progress progress', 'beat:P progress'):
+                with self.assertRaises(ValueError):
+                    run(rows + '12 51:00 m 1 ' + invalid)
+            meta['reviewVersion'] = 4
+            self.assertIsNone(run(rows)['stats']['m']['Progressive carries'])
+            del meta['reviewVersion']
             before = data['ratings']['m']['parts']
             after = extra['ratings']['m']['parts']
             self.assertAlmostEqual(after['Passing'] - before['Passing'], .035 * 1.10)

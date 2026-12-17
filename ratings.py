@@ -1,4 +1,4 @@
-"""FC Tracker rating model v3. Score observed contributions by position."""
+"""FC Tracker rating model v5. Score observed contributions by position."""
 
 # Finishing, creation, distribution, carrying, defending, duels, goalkeeping
 PROFILES = {
@@ -46,12 +46,12 @@ def passing_points(stats, *, keeper):
     long_ok, long_attempts = stats['Accurate long balls']
     short_ok = completed - long_ok
     short_missed = attempts - long_attempts - short_ok
-    short_reward = .014 if keeper else .018
+    short_reward = .010 if keeper else .012
     long_reward = .045 if keeper else .035
     distribution = (short_reward * short_ok - .05 * short_missed
                     + long_reward * long_ok - .03 * (long_attempts - long_ok)
-                    + .06 * stats['Line-breaking passes']
-                    + .04 * stats['Passes into final third'])
+                    + .06 * stats['Progressive passes']
+                    + .04 * stats['Line-breaking passes'])
     return max(-.65, min(.65 if keeper else .95, distribution))
 
 
@@ -60,13 +60,15 @@ def keeper_parts(stats, role, *, detailed):
     clean = stats['Minutes played'] >= 60 and not stats['Goals conceded'] and saves > 0
     weight = PROFILES[role][-1]
     parts = {
+        'Penalty saves': .85 * stats['Penalty saves'],
         'Goals prevented': .85 * stats['Goals prevented'],
         'Saves': min(.45, .055 * saves),
         'Clean sheet': .15 if clean else 0,
     }
     if detailed:
         parts.update({
-            'Save difficulty': min(.20, .035 * stats['Diving save'] + .02 * stats['Saves inside box']),
+            'Diving saves': .35 * (stats['Diving save'] - stats['Diving penalty saves']),
+            'Save difficulty': min(.20, .02 * stats['Saves inside box']),
             'High claims and punches': min(.30, .08 * stats['High claim'] + .04 * stats['Punches']),
             'Sweeping': min(.35, (.12 if role == 'Sweeper keeper' else .09) * stats['Acted as sweeper']),
         })
@@ -114,9 +116,9 @@ def rate(player, stats, events, *, ground_duels, keeper_stats=None, detailed_kee
     aerial, aerial_total = stats['Aerial duels won']
     clean = stats['Minutes played'] >= 60 and not conceded
     base = [
-        stats['Goals'] - penalty_goals - .60 * stats['Non-penalty xG']
+        1.2 * (stats['Goals'] - penalty_goals) + .5 * penalty_goals - .60 * stats['Non-penalty xG']
         + shot_execution + penalty_finishing,
-        .45 * stats['Assists'] + .65 * stats['Expected assists (xA)'] + .07 * stats['Chances created'],
+        .45 * stats['Expected assists (xA)'] + .05 * stats['Chances created'],
         passing_points(stats, keeper=keeper),
         .16 * stats['Successful dribbles'][0] - .13 * stats['Dispossessed'],
         .15 * stats['Tackles'] + .22 * stats['Blocks'] + .18 * stats['Interceptions']
@@ -127,11 +129,29 @@ def rate(player, stats, events, *, ground_duels, keeper_stats=None, detailed_kee
     ]
     weights = PROFILES[role]
     parts = {key: value * weight for key, value, weight in zip(CATEGORIES, base, weights)}
+    for label, bonus in [('Assists', .8), ('Big chances created', .45),
+                         ('Clearances off the line', 1.), ('Last-man tackles', .7),
+                         ('Penalties won', .75), ('Penalties conceded', -.65)]:
+        if stats[label]:
+            parts[label] = bonus * stats[label]
+    if stats['Progressive carries']:
+        parts['Progressive carries'] = min(.36, .09 * stats['Progressive carries']) * weights[3]
+    keeping = keeper_parts(keeper_stats, role, detailed=detailed_keeper) if keeper else {}
     if keeper:
-        parts.update(keeper_parts(keeper_stats, role, detailed=detailed_keeper))
+        parts.update(keeping)
     else:
         parts['Box involvement'] = min(.24, .025 * box_contacts) * weights[0]
         parts['Offsides'] = -.05 * stats['Offsides'] * weights[0]
     parts = {key: round(value, 4) for key, value in parts.items()}
     score = max(1, min(10, 6 + sum(parts.values())))
-    return dict(score=round(score, 1), role=role, parts=parts)
+    # Group the same contributions for the report without scoring them twice.
+    buckets = {
+        'Shooting': ('Finishing', 'Box involvement', 'Offsides'),
+        'Passing': ('Passing', 'Creation', 'Assists', 'Big chances created'),
+        'Dribbling': ('Carrying', 'Progressive carries', 'Penalties won'),
+        'Defending': ('Defending', 'Duels', 'Clearances off the line', 'Last-man tackles', 'Penalties conceded'),
+        'Goalkeeping': tuple(keeping),
+    }
+    breakdown = {key: round(sum(parts.get(k, 0) for k in keys), 4)
+                 for key, keys in buckets.items() if keys}
+    return dict(score=round(score, 1), role=role, parts=parts, breakdown=breakdown)

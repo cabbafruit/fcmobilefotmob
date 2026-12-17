@@ -168,3 +168,17 @@ Use the audit summary from node export.mjs for programmatic checks. Investigate 
 Use players/registry.json for stable identities across teams and matches. Resolve aliases locally first. Pin ambiguous names with match.json playerIds by roster code. Verify new identities against FIFA Index, including nationality and position. Store the profile source and a direct https://images.fifaindex.com/<edition>/players/<number>.webp URL once per player. Omit photo when uncertain. Keep match roles and stats independent of the registry.
 
 Link only. Never download, crop or cache portrait files in the project. Live and exported reports load remote images on demand, try PNG if WebP fails, and display the position when unavailable. Browser caching is automatic. Preserve original match evidence separately. Re-export after changing the registry.
+
+## Key actions (reviewVersion 5)
+
+Review both teams for these modifiers on every new recording. Set reviewVersion to 5 in match.json. Use one modifier per action before notes. Flag ambiguous evidence without awarding a bonus.
+
+- Add `cross` to `pX` or `miss` for an intentional wide delivery into the penalty area, including wide set pieces and low deliveries. Exclude short corners, shots and square passes originating centrally. Use normal pass completion rules. Verify accurate crosses / attempts and percentage. Crosses already count in passing and receive no separate bonus.
+- Add `goalline` to `block` for a shot or `clear` for a loose ball when an outfielder prevents the ball crossing the goal line at the line. Count the base action once.
+- Add `lastman` to `tackle:X` only when the final covering defender denies a clear path to goal. Verify the paired loss.
+- Add `penwon` to `foulby:X` only for the identified victim of a confirmed penalty award. Never infer the winner from the taker.
+- Check automatic penalty saves from saved pen shots paired with save. Include dive when observed. Verify big chances created against the final pass for each non-penalty shot with unrounded xG >= 0.30, including goals.
+- Check the eleven new player export columns for modern games (big chances created, accurate crosses, cross attempts, cross percentage, clearances off the line, last-man tackles, penalties won, penalty saves, progressive passes, progressive carries and penalties conceded). Games 1–2 retain original columns. Games 1–4 lack full modifier coverage unless explicitly re-reviewed.
+
+- Verify progressive passes as completed passes with line or third, counting each delivery once. A line break takes priority for rating. Check penalties conceded against the opponent named by foulby:X on a penwon row.
+- Use a separate `carry progress` row when the player moves the ball under control at least 10 metres closer to goal and ends in the attacking third. Use pitch markings to verify distance. Count once per uninterrupted run. Exclude the metres gained in a take-on, separate any subsequent action and never reuse touches. If uncertain use ordinary carry and flag the decision. Older reviews through version 4 lack this coverage.

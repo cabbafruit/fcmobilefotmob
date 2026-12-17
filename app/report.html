@@ -219,7 +219,7 @@ function match(){
  const share=Math.round(100*touch[0]/Math.max(1,touch[0]+touch[1]))
  return `<div class="panels"><section><h2>Attacking momentum</h2><small style="color:#168967">${esc(teams[0])}</small><div style="display:flex;height:148px;gap:3px">${graph}</div><small style="color:#356fc6">${esc(teams[1])}</small><div class="flex space"><span>0′</span><span>${meta.minutes/2}′</span><span>FT</span></div><p class="note">Each interval adds 10 × xG, 0.4 per box touch and 1 per final-third entry.</p></section>
  <section><h2>Top stats</h2><div class="flex space"><b>${share}%</b>Touch share<b>${100-share}%</b></div><div style="height:9px;margin:8px 0 14px;border-radius:6px;background:linear-gradient(to right,#168967 ${share}%,#356fc6 ${share}%)"></div>
- <div class="metric"><b>${shots[0]}</b>Total shots<b>${shots[1]}</b></div>${metrics([K[3],K[9],'Touches in opposition box','Accurate passes','Saves'])}</section></div>
+ <div class="metric"><b>${shots[0]}</b>Total shots<b>${shots[1]}</b></div>${metrics([K[3],K[9],'Touches in opposition box','Accurate passes','Saves',...D.groups['Key actions']])}</section></div>
  <section><details><summary>All team stats</summary>${metrics(K)}</details>${esc(meta.notes||'')}<div class="flex">${Object.entries(meta.stills||{}).map(([label,n])=>'<button onclick="still('+n+',this.textContent)">'+esc(label)+'</button>').join('')}</div></section>`+lineups()
 }
 function ratingLabel(id) {
@@ -316,15 +316,15 @@ function openPlayer(id) {
   if (!D.ratings[id]) highlights.push('Insufficient observed play')
   const highlight = highlights.length ? '<section class="player-highlight"><h3>Highlights</h3><p>'+highlights.join(' · ')+'</p></section>' : ''
   const sectionsByRole = D.keeperPanel && Object.hasOwn(stats, 'Goals conceded')
-    ? {'Top stats': D.keeperPanel} : D.groups
+    ? {'Top stats': D.keeperPanel, 'Key actions': D.groups['Key actions']} : D.groups
   const sections = Object.entries(sectionsByRole).map(([title, keys]) => {
     const rows = keys.map(key => '<div class="metric"><dt>'+esc(key)+'</dt><dd>'+fmt(key,stats[key])+'</dd></div>').join('')
     return '<section><h3>'+(title === 'Overview' ? 'Top stats' : title)+'</h3><dl>'+rows+'</dl></section>'
   }).join('')
   const body = el('player-stats')
   const rating=D.ratings[id]
-  const breakdown=rating?'<section><details><summary>'+rating.role+' · Rating breakdown</summary>Starting score 6.0'+Object.entries(rating.parts).map(([k,v])=>'<div class="metric">'+k+'<b>'+(v>=0?'+':'')+v.toFixed(2)+'</b></div>').join('')+'</details></section>':''
-  const missing = D.keeperPanel?.some(key => stats[key] === null)
+  const breakdown=rating?'<section><details><summary>'+rating.role+' · Rating breakdown</summary>Starting score 6.0'+Object.entries(rating.breakdown).map(([k,v])=>'<div class="metric">'+k+'<b>'+(v>=0?'+':'')+v.toFixed(2)+'</b></div>').join('')+'<h3>Individual contributions</h3>'+Object.entries(rating.parts).map(([k,v])=>'<div class="metric">'+k+'<b>'+(v>=0?'+':'')+v.toFixed(2)+'</b></div>').join('')+'</details></section>':''
+  const missing = Object.values(stats).includes(null)
     ? '<p class="muted">— indicates an untracked action or no attempts.</p>' : ''
   body.innerHTML = highlight+breakdown+sections+missing+'<p class="muted">Touch and challenge counts are estimates. See Methods for how each stat is counted.</p>'
   if (!drawer.open) drawer.showModal()
@@ -365,8 +365,10 @@ function listing(){let count=0;el('list').innerHTML=E.map((e,i)=>{
  el('count').textContent=count+' entries. The first time is the game clock. The second is the video time. Filters include players on both sides of an action. A tackle and its corresponding loss have separate rows.'
 }
 function methods(){return `<section><h1>How the match was scored</h1>
-<p>Reviewed actions from the recording drive these estimates. A review flag marks uncertain decisions. Rating model v3 starts at 6.0 and adds position-weighted contributions, capped at 1–10. A dash marks insufficient observed involvement. Player breakdowns include shot execution, short and long distribution, non-shot involvement in the box, offsides and the goalkeeper actions available for the match.</p>
+<p>Reviewed actions from the recording drive these estimates. A review flag marks uncertain decisions. Rating model v5 starts at 6.0 and adds position-weighted contributions, capped at 1–10. A dash marks insufficient observed involvement. Player breakdowns include shot execution, short and long distribution, non-shot involvement in the box, offsides and the goalkeeper actions available for the match.</p>
 <details><summary>Position multipliers</summary><div class="scroll"><table><tr><th>Position</th>${D.categories.map(k=>'<th>'+k+'</th>').join('')}</tr>${Object.entries(D.profiles).map(([role,weights])=>'<tr><td>'+role+' · '+D.positions[role]+'</td>'+weights.map(w=>'<td>'+w+'</td>').join('')+'</tr>').join('')}</table></div></details>
+<h2>Progression</h2><p>A completed pass that breaks a line or enters the final third counts once. The bonus is +0.10 for breaking a line or +0.06 for entering the final third alone. Controlled carries that advance at least 10 metres toward goal into or within the attacking third earn +0.09 each, capped at +0.36 before role weighting. Conceding a penalty costs 0.65 in addition to the foul. Category totals and individual contributions describe the same points.</p>
+<h2>Key actions</h2><p>Crosses show completed deliveries from wide areas into the box over attempts. A dash means no attempts or missing coverage. A pass creating a non-penalty shot worth at least 0.30 xG earns +0.45 even if missed. An assist adds +0.80. A clearance off the line adds +1.00, a last-man tackle +0.70 and winning a penalty +0.75. Keeper bonuses before role weighting are +0.85 for a penalty save or +0.35 for a diving save, whichever is higher.</p>
 <h2>Passing and creation</h2><p>Divide successful passes by all attempted passes. A completion requires the next controlled touch by the intended teammate. Corners, free kicks and keeper distributions count. Throw-ins, emergency clearances and releases cut off by the whistle are excluded. A long ball travels an estimated 25 m or more. A final-third pass crosses into the attacking third. A line break takes the ball beyond a visible defensive or midfield line of two or more opponents. Only completions earn the last two credits.</p>
 <p>One chance created goes to the passer when the receiver shoots within four video seconds with no intervening change of possession. xA equals the sum of those shots’ xG. A carry by that same receiver may occur in between. This definition gives no xA for a dangerous pass without a shot. xG + xA uses unrounded values.</p>
 <h2>Finishing model</h2><p>Distances use the visible box, penalty spot and goal as scale references. The depth x is measured from the goal line and y is the absolute offset from centre. Distance d is the straight-line distance to goal centre. The angle a is the visible opening between the two posts in radians. H is 1 for a header and P is 1 for immediate pressure, otherwise 0.</p>

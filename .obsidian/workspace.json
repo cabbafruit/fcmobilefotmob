@@ -184,6 +184,7 @@
   },
   "active": "165b9fd4be24ae62",
   "lastOpenFiles": [
+    "__pycache__/test_lineup.cpython-315.pyc",
     "matches/game-4/report.html",
     "matches/game-4/events.csv",
     "matches/game-4/players.csv",
@@ -194,7 +195,6 @@
     "matches/game-4/events.txt",
     "matches/game-4",
     "Game 4.mov",
-    "test_lineup.py",
     "matches/game-3/tmp50am6evd/000391.jpg",
     "matches/game-3/tmp50am6evd/000390.jpg",
     "matches/game-3/tmp50am6evd/000389.jpg",
