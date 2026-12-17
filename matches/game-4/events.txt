@@ -1,0 +1,162 @@
+5.5 00:00 F 1.0 pD
+6.3 00:18 D 1.0 pF
+7.24 00:39 F 2.0 pG
+9.24 01:24 G 3.0 pM
+11.23 02:10 M 3.0 pS
+14.48 03:24 S 5.0 carry pD third
+19.45 05:16 D 8.2 carry fail:h
+19.45 05:16 h 1.0 tackle:D
+20.6 05:42 u 2.0 rec pm
+24.22 07:05 m 5.0 pf line
+25.8 07:41 f 2.0 pv
+30.25 09:22 v 7.0 carry lost:T
+30.25 09:22 T 1.0 tackle:v
+31.4 09:48 T 2.0 pS
+33.42 10:34 S 3.0 pD line
+35.25 11:16 D 1.0 lost:u
+35.25 11:16 u 1.0 tackle:D
+37.2 11:59 u 3.0 miss
+37.85 12:15 R 1.0 int pG
+38.98 12:40 G 2.0 pD
+40.5 13:15 D 3.0 pF line
+45.2 15:01 F 7.0 carry beat:n pD third line
+48.65 16:20 D 5.1 carry beat:h goal:15:3:foot:0:0.85:1
+53.87 16:36 f 1.0 pm
+55.35 17:09 m 2.0 pr
+57.46 17:57 r 3.0 pm line
+58.8 18:28 m 2.0 pf
+60.86 19:14 f 3.0 pv
+62.52 19:51 v 2.0 pn third
+65.53 21:00 n 4.0 carry pm
+66.34 21:19 m 1.0 pf
+67.91 21:55 f 2.0 pr
+68.74 22:13 r 1.0 pf
+69.61 22:32 f 2.0 miss
+70.24 22:48 T 1.0 int
+70.92 23:03 T 1.0 pR
+72.42 23:37 R 2.0 pF
+74.19 24:17 F 2.0 miss
+74.96 24:35 n 1.0 int
+75.93 24:57 n 2.0 pf
+77.32 25:28 f 2.0 pv third
+84.36 28:09 v 10.3 carry beat:M pn
+85.25 28:29 n 1.0 pm
+85.85 28:43 m 1.1 goal:10:2:foot:1:0.80:1
+91.56 28:52 F 1.0 pD
+92.20 29:07 D 1.0 pF
+93.33 29:32 F 2.0 pR
+94.28 29:54 R 2.0 pB
+95.38 30:19 B 1.0 pN
+97.33 31:03 N 3.0 pM long
+99.49 31:52 M 1.0 pT
+100.27 32:10 T 1.0 pG
+101.35 32:34 G 2.0 pM
+102.25 32:55 M 1.0 pS
+103.15 33:15 S 1.0 pM
+104.12 33:37 M 1.0 miss
+105.24 34:02 u 1.0 int
+106.24 34:25 u 2.0 pm
+108.41 35:15 m 3.0 pf
+109.22 35:33 f 1.0 pr
+110.86 36:11 r 2.0 pf
+111.68 36:29 f 1.0 pu
+113.30 37:06 u 2.0 pv long line
+116.65 38:22 v 3.0 beat:M
+116.65 38:22 v 1.0 fail:G
+116.65 38:22 G 1.0 tackle:v ~ Gerrard identified by position and movement
+117.48 38:41 D 2.0 pS
+119.94 39:37 S 4.0 beat:v pF line
+121.06 40:03 F 1.0 foulby:b
+127.73 41:31 T 1.0 pR
+129.22 42:05 R 2.0 pT
+130.23 42:28 T 2.0 pM long third
+132.28 43:14 M 2.0 pR
+133.56 43:43 R 2.0 pF
+136.33 44:46 F 5.0 blocked:20:2:foot:1:0.4:1
+136.54 44:51 b 1.0 block
+138.01 45:00 n 1.0 rec
+138.42 45:00 n 1.0 pv
+139.60 45:00 v 1.0 release Halftime whistle
+149.72 45:00 f 1.0 pm
+150.32 45:14 m 1.0 pr
+153.10 46:17 r 4.0 carry pl
+155.16 47:04 l 2.0 pk
+157.72 48:02 k 3.0 carry lost:P
+157.72 48:02 P 1.0 tackle:k
+159.28 48:38 P 1.0 pB
+161.85 49:36 B 2.0 fail:b
+161.85 49:36 b 1.0 tackle:B
+163.42 50:11 b 2.0 carry pk
+164.60 50:38 k 1.0 pf third
+166.51 51:22 f 2.0 pm
+168.45 52:06 m 2.0 lost:M
+168.45 52:06 M 1.0 tackle:m
+169.52 52:30 G 2.0 rec pS
+171.00 53:04 S 2.0 pD
+172.11 53:29 D 2.0 pS
+173.10 53:51 S 2.0 pF line
+177.13 55:23 F 4.0 carry pB long
+179.10 56:08 B 2.0 pD third line
+181.46 57:01 D 3.0 carry lost:b
+181.46 57:01 b 1.0 tackle:D
+182.56 57:26 b 1.0 pl
+183.91 57:57 l 2.0 pk
+185.61 58:36 k 2.0 pf
+187.34 59:15 f 3.0 carry pk
+189.21 59:58 k 2.0 pf third long
+192.22 61:07 f 1.0 pv long
+194.25 61:53 v 1.1 goal:12:5:foot:0:0.85:1
+201.43 62:09 F 1.0 pD
+202.20 62:26 D 1.0 pF
+203.64 62:59 F 2.0 pD
+205.53 63:42 D 3.0 pB
+206.84 64:11 B 1.0 foulby:k
+208.95 65:00 B 2.0 release Advantage called back
+212.67 65:23 N 1.0 pR Free kick
+214.56 66:06 R 2.0 pB third
+215.66 66:31 B 1.0 pF
+217.80 67:19 F 3.0 beat:r
+219.50 67:58 F 2.0 fail:h
+219.50 67:58 h 1.0 tackle:F
+221.14 68:35 l 2.0 rec pv
+223.03 69:18 v 2.0 pf line
+227.59 71:01 f 6.0 carry pk third
+231.66 72:34 k 4.0 carry beat:T
+233.72 73:22 k 3.0 fail:P
+233.72 73:22 P 1.0 tackle:k
+234.96 73:49 S 2.1 rec pP
+236.36 74:21 P 2.0 pB
+237.56 74:49 B 2.0 pF
+238.85 75:18 F 1.0 lost:u
+238.85 75:18 u 1.0 tackle:F
+239.32 75:28 u 1.0 pk
+242.80 76:47 k 4.0 carry pf third
+244.08 77:17 f 1.0 lost:T
+244.08 77:17 T 1.0 tackle:f ~ Overlapping challenge at the arc
+245.17 77:42 M 2.0 rec pG
+247.31 78:30 G 2.0 pF
+250.54 79:43 F 4.0 carry pS
+251.80 80:12 S 2.0 pB line
+254.55 81:14 B 3.0 fail:b
+254.55 81:14 b 1.0 tackle:B
+256.03 81:48 b 2.0 pl long
+257.15 82:13 l 1.0 pk
+261.11 83:44 k 5.0 carry pm
+262.05 84:06 m 1.0 pf line third
+263.21 84:31 f 2.0 lost:T
+263.21 84:31 T 1.0 tackle:f ~ Ball runs to Maldini under pressure
+264.22 84:55 M 2.0 rec clear
+266.68 85:50 n 1.0 rec pb
+268.09 86:22 b 2.0 pm line
+269.72 86:59 m 2.0 pk
+270.51 87:17 k 1.0 lost:B
+270.51 87:17 B 1.0 tackle:k
+273.97 88:36 l 2.0 rec pk
+274.53 88:49 k 1.0 pm
+275.50 89:11 m 1.0 pf line third
+277.14 89:48 f 2.0 pk
+277.88 90:00 k 1.0 pl
+280.55 90:00 l 3.0 carry beat:N
+281.10 90:00 l 1.0 miss
+282.41 90:00 T 1.0 air:v clear ~ Central defender beside Vini Jr, Pepe converges
+285.50 90:00 S 2.0 rec clear

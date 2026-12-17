@@ -1,0 +1,88 @@
+{
+  "playerIds": {
+    "F": "ronaldo-nazario",
+    "f": "ronaldo-nazario"
+  },
+  "sides": [
+    {
+      "name": "spursjf",
+      "lines": [
+        [
+          "C"
+        ],
+        [
+          "N",
+          "P",
+          "T",
+          "M"
+        ],
+        [
+          "B",
+          "R",
+          "G",
+          "S"
+        ],
+        [
+          "D"
+        ],
+        [
+          "F"
+        ]
+      ]
+    },
+    {
+      "name": "Xero",
+      "lines": [
+        [
+          "c"
+        ],
+        [
+          "n",
+          "h",
+          "b",
+          "l"
+        ],
+        [
+          "u",
+          "r"
+        ],
+        [
+          "m"
+        ],
+        [
+          "v",
+          "f",
+          "k"
+        ]
+      ]
+    }
+  ],
+  "minutes": 90,
+  "video": "Game 4.mov",
+  "recorded": "2026-12-17T06:55:26Z",
+  "sha256": "cf2da02fe305384402be47820b7650cc6bd86a53660515bd9fb717f161858bb3",
+  "title": "Game 4",
+  "score": [
+    1,
+    2
+  ],
+  "half": [
+    1,
+    1
+  ],
+  "goalMinutes": [
+    "17",
+    "29",
+    "63"
+  ],
+  "goalCards": [
+    300,
+    528,
+    1179
+  ],
+  "stills": {
+    "Full time": 1734
+  },
+  "notes": "Starting lineups supplied by the user from Game 3. The recording omits the lineup screens. Touch counts in traffic and shot geometry are estimates. Gerrard’s tackle at 116.65s is based on positioning.",
+  "frames": true
+}

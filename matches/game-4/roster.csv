@@ -1,0 +1,23 @@
+id,team,player,role,start,end
+C,spursjf,Čech,GK,0,90
+N,spursjf,Nuno Mendes,LB,0,90
+P,spursjf,Pepe,CB,0,90
+T,spursjf,Thuram,CB,0,90
+M,spursjf,Maldini,RB,0,90
+B,spursjf,Mbappé,LM,0,90
+R,spursjf,Rodri,CM,0,90
+G,spursjf,Gerrard,CM,0,90
+S,spursjf,Messi,RM,0,90
+D,spursjf,Doué,CF,0,90
+F,spursjf,Ronaldo,ST,0,90
+c,Xero,Buffon,GK,0,90
+n,Xero,Nuno Mendes,LB,0,90
+h,Xero,Chiellini,CB,0,90
+b,Xero,Baresi,CB,0,90
+l,Xero,Lahm,RB,0,90
+u,Xero,Dunga,CDM,0,90
+r,Xero,De Rossi,CDM,0,90
+v,Xero,Vini Jr.,LW,0,90
+m,Xero,Messi,CAM,0,90
+k,Xero,Kvaratskhelia,RW,0,90
+f,Xero,Ronaldo,ST,0,90
