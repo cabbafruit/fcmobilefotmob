@@ -184,6 +184,7 @@
   },
   "active": "165b9fd4be24ae62",
   "lastOpenFiles": [
+    "test_lineup.py",
     "matches/game-3/tmpx4x08vbb/frames.js",
     "matches/game-3/tmpx4x08vbb",
     "native_previews.swift",
@@ -204,7 +205,6 @@
     "matches/game-3/events.csv",
     "matches/game-3/players.csv",
     "matches/game-3/tmp50am6evd",
-    "matches/game-3/roster.csv",
     "README.md",
     "ANALYSIS_PROMPT.md",
     "AGENTS.md"

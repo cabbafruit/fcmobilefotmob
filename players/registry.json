@@ -166,5 +166,13 @@
     ],
     "source": "https://fifaindex.com/players/277643-lamine-yamal",
     "photo": "https://images.fifaindex.com/fc27/players/277643.webp"
+  },
+  "neymar-jr": {
+    "name": "Neymar Jr",
+    "aliases": [
+      "Neymar"
+    ],
+    "source": "https://fifaindex.com/players/190871-neymar-jr/fc24",
+    "photo": "https://images.fifaindex.com/fc24/players/190871.webp"
   }
 }
