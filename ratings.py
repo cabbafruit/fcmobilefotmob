@@ -1,4 +1,4 @@
-"""FC Tracker v2. Role multipliers applied to identical underlying event values."""
+"""FC Tracker rating model v3. Score observed contributions by position."""
 
 # Finishing, creation, distribution, carrying, defending, duels, goalkeeping
 PROFILES = {
@@ -41,35 +41,49 @@ ROLES = {code: name for name, codes in POSITIONS.items() for code in codes.split
 CATEGORIES = ["Finishing", "Creation", "Passing", "Carrying", "Defending", "Duels", "Keeping"]
 
 
-def keeper_parts(stats, role):
-    """Keeper v1. Use full-precision shot values and bounded action bonuses."""
-    saves = stats['Saves']
+def passing_points(stats, *, keeper):
     completed, attempts = stats['Accurate passes']
-    long_ok, long_total = stats['Accurate long balls']
+    long_ok, long_attempts = stats['Accurate long balls']
     short_ok = completed - long_ok
-    short_miss = attempts - long_total - short_ok
-    distribution = (.012 * short_ok - .075 * short_miss
-                    + .045 * long_ok - .025 * (long_total - long_ok))
+    short_missed = attempts - long_attempts - short_ok
+    short_reward = .014 if keeper else .018
+    long_reward = .045 if keeper else .035
+    distribution = (short_reward * short_ok - .05 * short_missed
+                    + long_reward * long_ok - .03 * (long_attempts - long_ok)
+                    + .06 * stats['Line-breaking passes']
+                    + .04 * stats['Passes into final third'])
+    return max(-.65, min(.65 if keeper else .95, distribution))
+
+
+def keeper_parts(stats, role, *, detailed):
+    saves = stats['Saves']
     clean = stats['Minutes played'] >= 60 and not stats['Goals conceded'] and saves > 0
-    return {
-        'Passing': max(-.65, min(.55, distribution)) * PROFILES[role][2],
+    weight = PROFILES[role][-1]
+    parts = {
         'Goals prevented': .85 * stats['Goals prevented'],
-        'Saves': min(.60, .08 * saves),
-        'Save difficulty': min(.25, .035 * stats['Diving save'] + .025 * stats['Saves inside box']),
+        'Saves': min(.45, .055 * saves),
         'Clean sheet': .15 if clean else 0,
-        'High claims and punches': min(.35, .08 * stats['High claim'] + .04 * stats['Punches']),
-        'Sweeping': min(.40, (.12 if role == 'Sweeper keeper' else .09) * stats['Acted as sweeper']),
     }
+    if detailed:
+        parts.update({
+            'Save difficulty': min(.20, .035 * stats['Diving save'] + .02 * stats['Saves inside box']),
+            'High claims and punches': min(.30, .08 * stats['High claim'] + .04 * stats['Punches']),
+            'Sweeping': min(.35, (.12 if role == 'Sweeper keeper' else .09) * stats['Acted as sweeper']),
+        })
+    return {key: value * weight for key, value in parts.items()}
 
 
-def rate(player, stats, events, *, keeper_stats=None):
+def rate(player, stats, events, *, ground_duels, keeper_stats=None, detailed_keeper=False):
     """Use on-field events, including the order of same-minute substitutions."""
     role = ROLES[player['role']]
     pid = player['id']
     active = int(player['start']) == 0
     seen = False
     conceded = 0
-    faced = 0.0
+    shot_execution = 0.0
+    penalty_finishing = 0.0
+    penalty_goals = 0
+    box_contacts = 0
     for event in events:
         if event['action'].startswith('replaced by '):
             if event['id'] == pid:
@@ -77,39 +91,47 @@ def rate(player, stats, events, *, keeper_stats=None):
             if event['related'] == pid:
                 active = True
             continue
-        if not active:
+        if not active or event['action'] == 'unresolved play':
             continue
-        if (event['id'] == pid or pid in event['related']) and event['action'] != 'unresolved play':
-            seen = True
-        if event['team'] != player['team'] and event['outcome']:
-            faced += event['xGOT']
-            conceded += event['outcome'] == 'goal'
-    if not seen and not (keeper_stats is not None and conceded):
+        involved = event['id'] == pid or pid in event['related']
+        seen = seen or involved
+        if event['team'] != player['team'] and event['outcome'] == 'goal':
+            conceded += 1
+        if event['id'] != pid:
+            continue
+        if event['body'] == 'pen':
+            goal = event['outcome'] == 'goal'
+            penalty_goals += goal
+            penalty_finishing += .45 * (goal - event['xG'])
+        elif event['outcome'] in ('goal', 'saved'):
+            shot_execution += .25 * (event['xGOT'] - event['xG'])
+        elif not event['outcome']:
+            box_contacts += event['box']
+    keeper = keeper_stats is not None
+    if not seen and not (keeper and conceded):
         return None
-    goals = stats['Goals']
-    on_target = stats['Shots on target']
-    passing, attempts = stats['Accurate passes']
-    ground, ground_total = stats['Ground duels won']
+    ground_won, ground_lost = ground_duels
     aerial, aerial_total = stats['Aerial duels won']
     clean = stats['Minutes played'] >= 60 and not conceded
     base = [
-        1.14 * goals + .14 * (on_target - goals)
-        - .52 * stats['Expected goals (xG)'] - .18 * stats['Big chances missed'],
-        .60 * stats['Assists'] + .55 * stats['Expected assists (xA)'] + .09 * stats['Chances created'],
-        .022 * passing - .072 * (attempts - passing)
-        + .066 * stats['Line-breaking passes'] + .04 * stats['Passes into final third'],
-        .14 * stats['Successful dribbles'][0] - .17 * stats['Dispossessed'],
-        .14 * stats['Tackles'] + .22 * stats['Blocks'] + .16 * stats['Interceptions']
-        + .055 * (stats['Clearances'] + stats['Recoveries']) - .12 * stats['Dribbled past']
-        + (.16 if clean and role in ('Centre back', 'Full back', 'Wing back', 'Sweeper') else 0),
-        .04 * ground - .05 * (ground_total - ground) + .085 * aerial
-        - .065 * (aerial_total - aerial) - .12 * stats['Fouls committed'] + .04 * stats['Was fouled'],
-        .135 * stats['Saves'] + .66 * (faced - conceded) + (.20 if clean and stats['Saves'] else 0),
+        stats['Goals'] - penalty_goals - .60 * stats['Non-penalty xG']
+        + shot_execution + penalty_finishing,
+        .45 * stats['Assists'] + .65 * stats['Expected assists (xA)'] + .07 * stats['Chances created'],
+        passing_points(stats, keeper=keeper),
+        .16 * stats['Successful dribbles'][0] - .13 * stats['Dispossessed'],
+        .15 * stats['Tackles'] + .22 * stats['Blocks'] + .18 * stats['Interceptions']
+        + .07 * stats['Recoveries'] + .055 * stats['Clearances'] - .11 * stats['Dribbled past']
+        + (.14 if clean and role in ('Centre back', 'Full back', 'Wing back', 'Sweeper', 'Defensive midfield') else 0),
+        .055 * (ground_won - ground_lost) + .09 * aerial
+        - .055 * (aerial_total - aerial) - .10 * stats['Fouls committed'] + .055 * stats['Was fouled'],
     ]
-    parts = {key: round(value * weight, 4)
-             for key, value, weight in zip(CATEGORIES, base, PROFILES[role])}
-    if keeper_stats is not None:
-        del parts['Keeping']
-        parts.update({k: round(v, 4) for k, v in keeper_parts(keeper_stats, role).items()})
+    weights = PROFILES[role]
+    parts = {key: value * weight for key, value, weight in zip(CATEGORIES, base, weights)}
+    if keeper:
+        parts.update(keeper_parts(keeper_stats, role, detailed=detailed_keeper))
+    else:
+        parts['Box involvement'] = min(.24, .025 * box_contacts) * weights[0]
+        parts['Offsides'] = -.05 * stats['Offsides'] * weights[0]
+    parts = {key: round(value, 4) for key, value in parts.items()}
     score = max(1, min(10, 6 + sum(parts.values())))
     return dict(score=round(score, 1), role=role, parts=parts)

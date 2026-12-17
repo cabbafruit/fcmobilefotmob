@@ -187,6 +187,9 @@ def score(root, meta, output):
                     duel(i, o, 'Aerial')
                 if key in ('win', 'tackle', 'beat', 'foulby'):
                     duel(i, o)
+                if key == 'win':
+                    s['Standalone ground wins'] += 1
+                    st[o]['Standalone ground losses'] += 1
                 if key == 'tackle':
                     s['Tackles'] += 1
                 if key in ('beat', 'fail'):
@@ -308,10 +311,10 @@ def score(root, meta, output):
     ratings = {}
     for i, s in st.items():
         values = summary(s)
-        keeper_stats = None
-        if modern and i in keepers:
-            keeper_stats = {**values, **{k: s[k] for k in KEEPER_EXTRA}}
-        ratings[i] = rate(players[i], values, events, keeper_stats=keeper_stats)
+        keeper_stats = {**values, **{k: s[k] for k in KEEPER_EXTRA}} if i in keepers else None
+        ground_duels = s['Standalone ground wins'], s['Standalone ground losses']
+        ratings[i] = rate(players[i], values, events, ground_duels=ground_duels,
+                          keeper_stats=keeper_stats, detailed_keeper=modern)
     output('players.csv', [flat(i, s) for i, s in st.items()])
     output('events.csv', events)
     stats = {i: summary(s) for i, s in st.items()}

@@ -147,14 +147,15 @@ Use these tags on the keeper's existing contact row. Count each action once. Mod
 
 Flag ambiguous actions and omit disputed tags. Reconcile keeper totals with opposing on-target shots, goals and xGOT before rounding. Verify every save and keeper change. Confirm both reports use the keeper panel and outfield players retain their usual sections.
 
-## 9. Keeper ratings v1
+## 9. Player ratings
 
-Use ratings.py for new GK/G and SK/SWK ratings. Preserve Games 1 and 2 on the original formula and leave outfield scoring unchanged. Always start at 6 and clamp to 1–10. These weights are project estimates.
+Use the current model in ratings.py for every match. Start at 6.0, apply position-weighted contributions, and clamp to 1–10. Rank players on observed actions without extrapolating substitutes to a full match. The weights are project estimates.
 
-- Replace the original Keeping component with 0.85 × unrounded goals prevented, 0.08 per save (cap 0.60), and 0.15 for a clean sheet with at least 60 minutes and one save. A conceded goal counts as observed play even without a keeper touch.
-- Add 0.035 per diving save and 0.025 per save from inside the box (combined cap 0.25). Add 0.08 per high claim and 0.04 per punch (combined cap 0.35). Add 0.09 per sweep for GK or 0.12 for SK (cap 0.40).
-- Replace passing with +0.012/−0.075 per completed/failed short pass and +0.045/−0.025 per completed/failed long ball. Clamp to −0.65 through +0.55 before the role passing multiplier. Throws count through their pass outcomes. Touch volume alone adds nothing.
-- Retain existing other components including recoveries and clearances. Verify the breakdown against synthetic events with python3 -m unittest test_keeper.
+- Finishing uses open-play and non-penalty set-piece goals, non-penalty xG and shot execution (xGOT minus xG on non-penalty shots on target). Penalties use a smaller actual-versus-expected result. Big chances missed remain visible and their expected cost already enters through xG.
+- Creation uses assists, xA and chances created. Passing values short and long attempts separately, with premiums for completed line breaks and final-third entries. Carries use dribbles won and dispossessions. Add capped box involvement on non-shot rows and a small offside deduction.
+- Use standalone ground duels in the duel component. Tackles, dribbles and fouls contribute through their own actions. Aerial duels contribute separately. Weight defending actions by role and award eligible defensive roles a clean-sheet bonus after 60 game-clock minutes.
+- Rate all keepers on goals prevented (unrounded xGOT faced minus goals conceded), saves, distribution, common defensive actions and qualifying clean sheets. Add difficulty and specialist actions where the detailed keeper evidence is tracked. Throws are covered by distribution when the pass outcome is recorded. A conceded goal suffices for keeper eligibility.
+- Total touches measure involvement. Combined xG + xA, defensive contributions, accuracy percentages and raw shot counts are display metrics derived from actions already represented in the model. Games 1 and 2 keep their original CSV columns and omit untracked keeper details from the breakdown.
 
 ## Automated review steps
 

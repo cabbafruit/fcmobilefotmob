@@ -19,6 +19,8 @@ class KeeperTest(unittest.TestCase):
             result = score(path, json.loads((path / 'match.json').read_text()), compare)
             self.assertEqual(result['keeperPanel'], KEEPER_PANEL)
             self.assertIsNone(result['stats']['C']['Throws'])
+            self.assertIn('Goals prevented', result['ratings']['C']['parts'])
+            self.assertNotIn('Save difficulty', result['ratings']['C']['parts'])
             self.assertEqual(result['stats']['C']['Goals conceded'], result['meta']['score'][1])
 
     def test_keeper(self):
@@ -60,7 +62,7 @@ class KeeperTest(unittest.TestCase):
             self.assertNotIn('Goals conceded', data['stats']['m'])
             self.assertEqual(len(out['players.csv'][0]), 61)
             parts = data['ratings']['C']['parts']
-            self.assertEqual(parts['Save difficulty'], .06)
+            self.assertEqual(parts['Save difficulty'], .055)
             self.assertEqual(parts['High claims and punches'], .12)
             self.assertEqual(parts['Sweeping'], .09)
             self.assertEqual(parts['Passing'], .0315)
@@ -69,6 +71,17 @@ class KeeperTest(unittest.TestCase):
             self.assertGreater(data['ratings']['C']['score'], plain['ratings']['C']['score'])
             self.assertEqual(data['ratings']['m'], plain['ratings']['m'])
             self.assertEqual(data, run(rows))
+            extra = run(rows + """12 51:00 m 1.1 off
+13 52:00 m 1.0 pr long
+14 53:00 m 1.0 win:P
+""")
+            before = data['ratings']['m']['parts']
+            after = extra['ratings']['m']['parts']
+            self.assertAlmostEqual(after['Passing'] - before['Passing'], .035 * 1.10)
+            self.assertAlmostEqual(after['Duels'] - before['Duels'], .055 * .80)
+            self.assertAlmostEqual(after['Box involvement'] - before['Box involvement'], .025 * 1.10)
+            self.assertAlmostEqual(after['Offsides'] - before['Offsides'], -.05 * 1.10)
+
             for invalid in ['P 1.0 punch', 'C 1.0 dive', 'C 1.0 gkthrow', 'C 1.0 save']:
                 with self.assertRaises(ValueError):
                     run(rows.replace('C 1.0 punch', invalid))

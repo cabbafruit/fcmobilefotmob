@@ -29,7 +29,7 @@ For new games or changed event times, record verified six-fps still indices in m
 
 Run `node export.mjs` after merging. Compare the saved file set against Game 1. Check match.json, roster.csv, events.txt, players.csv, events.csv, report.html, frames.js, shared portraits (legacy home.jpg and away.jpg only for older records), the Matches.html entry, and every event preview and still reference. Fix missing outputs before reporting completion. If footage lacks a feature, omit unsupported fields and explicitly report the exception. Never silently switch formats or skip available evidence to save time.
 
-For all new games follow sections 8 and 9 of ANALYSIS_PROMPT.md for goalkeeper events, the 16-stat keeper panel and nine extra CSV columns. Preserve the original Games 1 and 2 ratings and CSV schemas on rebuild. Show the keeper panel on all reports with dashes for untracked actions. Use synthetic keeper events for regression tests.
+For all new games follow sections 8 and 9 of ANALYSIS_PROMPT.md for goalkeeper events, the 16-stat keeper panel and nine extra CSV columns. Apply the current rating model to every game on rebuild. Preserve the original Games 1 and 2 CSV schemas and omit untracked keeper details from their rating breakdowns. Show the keeper panel on all reports with dashes for untracked actions. Use synthetic keeper events for regression tests.
 
 ## Automated review steps
 
