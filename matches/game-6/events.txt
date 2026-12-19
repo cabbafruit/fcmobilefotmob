@@ -1,0 +1,150 @@
+0.55 00:01 K 1.0 pJ
+1.2 00:16 J 1.0 pK
+1.8 00:29 K 1.0 pH
+3.55 01:09 H 3.0 pE
+6 02:05 E 3.0 pD
+7.1 02:29 D 2.0 pH line
+8.6 03:04 H 2.0 pI
+10.3 03:42 I 3.0 pJ line third
+14 05:06 J 5.1 carry progress
+14.5 05:18 J 1.1 lost:f
+14.5 05:18 f 1.0 tackle:J
+15.2 05:34 f 1.0 ph long
+17.8 06:33 h 3.0 pk
+20.6 07:36 k 5.0 carry ph
+22.6 08:22 D 1.0 int
+24.2 08:58 D 3.0 pI
+26.6 09:54 I 3.0 pH
+27 10:03 H 1.0 pJ
+27.9 10:22 J 2.0 pH
+29.4 10:57 H 2.0 pK line
+32.9 12:16 K 5.0 carry progress
+33.2 12:22 K 1.0 pJ line
+34.2 12:45 J 2.0 pF
+36.35 13:34 F 3.0 goal:18:15:foot:1:0.92:1
+48.9 13:55 j 1.0 pi
+50.0 14:21 i 2.0 pg
+52.1 15:08 g 3.0 miss
+57.7 16:32 B 0.0 throw:F
+59.2 17:05 F 2.0 pJ
+60.3 17:30 J 2.0 pK line
+62.5 18:20 K 2.0 fail:f
+62.5 18:20 f 1.0 tackle:K
+63.6 18:45 c 2.0 ph
+64.65 19:09 h 1.0 pi
+67.9 20:23 i 5.0 carry progress
+68.2 20:29 i 1.0 ph
+69.9 21:08 h 3.0 pk line third
+75.65 23:18 k 7.0 beat:B
+76.8 23:45 k 2.2 miss
+77.95 24:11 G 1.0 int
+78.25 24:18 G 1.0 pK line long
+80.4 25:06 K 1.0 lost:c
+80.4 25:06 c 1.0 tackle:K
+82.35 25:50 H 1.0 rec
+82.5 25:54 H 1.0 pI
+85.55 27:04 I 4.0 pJ line
+87.9 27:57 J 1.0 win:b
+90.65 29:00 J 4.0 lost:b
+90.65 29:00 b 1.0 tackle:J
+91.6 29:21 b 1.0 miss
+94.3 30:22 I 2.0 rec pG
+97.4 31:33 G 4.0 beat:g foulby:g
+98.2 31:51 G 1.0 pF
+99.4 32:19 F 1.0 saved:17:10:foot:0:0.73:1
+100.35 32:40 a 1.0 save dive
+107.25 34:16 G 1.0 pK cross
+108.45 34:44 K 1.1 air:g goal:6:7:head:1:0.93:1
+115.45 35:03 j 1.0 ph
+117.8 35:57 h 3.0 pg
+118.85 36:22 g 2.0 pk line
+121.55 37:23 k 4.0 ph
+123.6 38:09 h 3.0 pf
+125.65 38:56 f 3.0 pb
+127.2 39:32 b 1.0 pi third line
+129.95 40:34 i 3.0 carry progress
+131 40:57 i 2.0 beat:E
+133.55 41:56 i 4.2 saved:12:13:foot:1:0.8:1
+134.05 42:07 A 1.0 save dive
+136.35 42:59 B 1.0 clear
+138.5 43:48 c 1.0 air:K pg
+141.05 44:46 g 2.0 pj
+142.45 45:00+1 j 2.0 ph line
+143.15 45:00+1 h 1.1 goal:14:1:foot:1:0.9:1
+150.11 45:00+1 K 1.0 pJ
+150.71 45:00+1 J 1.0 pK
+151.41 45:00+1 K 1.0 pH
+152.01 45:00+1 H 1.0 release
+163.51 45:00 j 1.0 ph
+164.41 45:20 h 2.0 pg
+165.91 45:55 g 2.0 pk
+168.01 46:42 k 2.0 pg
+169.11 47:07 g 2.0 pe line
+170.91 47:48 e 2.0 pk
+173.11 48:38 k 3.0 ph third line
+176.21 49:49 h 3.0 pe
+177.01 50:07 e 1.0 pk
+178.61 50:43 k 2.0 pj
+179.21 50:57 j 1.1 saved:11:4:foot:1:0.35:1 ~ Strike near defender
+179.61 51:06 A 1.0 save dive
+180.76 51:32 A 1.0 gkthrow pE
+181.41 51:47 E 2.0 pI
+182.91 52:21 I 1.0 pD
+183.46 52:33 D 1.0 pJ line
+184.76 53:03 J 2.0 pF
+185.81 53:27 F 2.0 pJ
+186.61 53:45 J 1.0 pF
+188.41 54:26 F 2.0 lost:d
+188.41 54:26 d 1.0 tackle:F
+190.21 55:07 e 1.0 rec pg
+191.31 55:32 g 1.0 ph third line ~ Midfield relay
+193.51 56:22 h 2.0 carry
+194.51 56:45 h 3.3 beat:C
+196.01 57:19 h 1.1 saved:13:9:foot:0:0.77:1
+196.96 57:40 A 1.0 save dive
+198.81 58:22 E 2.0 rec pH
+200.76 59:07 H 2.0 pJ line
+204.61 60:34 J 5.0 pF
+205.96 61:05 F 2.0 pG
+207.31 61:36 G 2.0 pK third line long
+211.11 63:02 K 4.0 carry progress
+212.01 63:22 K 1.0 beat:d
+213.01 63:45 K 1.0 cross miss
+213.76 64:02 a 1.0 int
+216.11 64:56 a 1.0 gkthrow ph long
+217.86 65:35 h 1.0 pj
+219.91 66:22 j 2.0 ph
+221.26 66:53 h 2.0 pk
+225.81 68:36 k 4.0 carry progress
+227.51 69:15 k 2.0 beat:G
+228.81 69:44 k 1.0 ph
+230.51 70:23 h 2.2 lost:D
+230.51 70:23 D 1.0 tackle:h
+231.36 70:42 D 1.0 pG
+233.66 71:35 G 2.0 pJ
+234.86 72:02 J 1.0 pK
+236.46 72:38 K 2.0 pF line long
+240.51 74:10 F 3.0 carry progress
+241.51 74:33 F 1.0 cross miss long
+243.16 75:10 c 1.0 air:K clear
+246.36 76:23 B 2.0 rec pG third
+247.31 76:45 G 1.0 pF
+252.31 78:38 F 6.2 fail:e
+252.31 78:38 e 1.0 tackle:F
+253.11 78:57 e 1.0 ph
+255.66 79:55 h 3.0 pj
+256.51 80:14 j 1.0 pk
+260.01 81:33 k 3.0 carry progress
+261.11 81:58 k 1.0 beat:C
+262.06 82:20 k 1.0 miss
+263.36 82:50 D 2.0 int pA
+264.76 83:21 A 2.0 pI long
+267.06 84:14 I 2.0 pG long
+271.51 85:55 G 3.0 carry
+272.31 86:13 G 1.0 pF long third line
+277.26 88:06 F 4.0 carry progress
+278.51 88:34 F 2.2 fail:e
+278.51 88:34 e 1.0 tackle:F
+279.11 88:48 e 1.0 pg
+280.06 89:09 g 1.0 ph
+283.16 90:00 h 4.0 release

@@ -1,0 +1,88 @@
+{
+  "playerIds": {
+    "K": "ronaldo-nazario",
+    "j": "ronaldo-nazario"
+  },
+  "sides": [
+    {
+      "name": "spursjf",
+      "lines": [
+        [
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        [
+          "F",
+          "G",
+          "H",
+          "I"
+        ],
+        [
+          "J"
+        ],
+        [
+          "K"
+        ]
+      ]
+    },
+    {
+      "name": "Xero",
+      "lines": [
+        [
+          "a"
+        ],
+        [
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        [
+          "f",
+          "g"
+        ],
+        [
+          "h"
+        ],
+        [
+          "i",
+          "j",
+          "k"
+        ]
+      ]
+    }
+  ],
+  "minutes": 90,
+  "video": "Game 6.MP4",
+  "recorded": "2026-12-19T22:24:19Z",
+  "sha256": "3fc76b47e405dc85cd4955b5a3de3db3af19ba39451bb7814657c30f47540485",
+  "title": "Game 6",
+  "score": [
+    2,
+    1
+  ],
+  "half": [
+    2,
+    1
+  ],
+  "goalMinutes": [
+    "14",
+    "35",
+    "45+1"
+  ],
+  "goalCards": [
+    227,
+    661,
+    869
+  ],
+  "stills": {
+    "Full time": 1713
+  },
+  "reviewVersion": 5,
+  "frames": true
+}
